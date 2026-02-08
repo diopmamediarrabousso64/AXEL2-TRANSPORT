@@ -1,0 +1,61 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - img [ref=e6]
+      - heading "AXEL" [level=1] [ref=e10]
+      - paragraph [ref=e11]: GREEN T SARL - Mobilité Intermodale
+    - generic [ref=e12]:
+      - generic [ref=e13]:
+        - generic [ref=e14]: Connexion
+        - generic [ref=e15]: Accédez à votre espace AXEL
+      - generic [ref=e16]:
+        - generic [ref=e17]:
+          - generic [ref=e18]:
+            - generic [ref=e19]: Email
+            - generic [ref=e20]:
+              - img [ref=e21]
+              - textbox "Email" [ref=e24]:
+                - /placeholder: votre@email.com
+                - text: client.test.1@axel.sn
+          - generic [ref=e25]:
+            - generic [ref=e26]: Mot de passe
+            - generic [ref=e27]:
+              - img [ref=e28]
+              - textbox "Mot de passe" [ref=e31]:
+                - /placeholder: •••••••
+                - text: test123
+          - button "Connexion..." [disabled]
+        - generic [ref=e32]:
+          - paragraph [ref=e33]: Comptes de test (clic pour auto-compléter)
+          - generic [ref=e34]:
+            - tablist [ref=e35]:
+              - tab "Client" [selected] [ref=e36]:
+                - img
+                - text: Client
+              - tab "Chauffeur" [ref=e37]:
+                - img
+                - text: Chauffeur
+              - tab "Admin" [ref=e38]:
+                - img
+                - text: Admin
+            - tabpanel "Client" [ref=e39]:
+              - button "client.test.1769088708375@example.com" [ref=e40]:
+                - img
+                - text: client.test.1769088708375@example.com
+              - paragraph [ref=e41]: "Mot de passe: test123"
+    - generic [ref=e43]:
+      - img [ref=e44]
+      - generic [ref=e46]:
+        - paragraph [ref=e47]: Mode Démo
+        - paragraph [ref=e48]: Utilisez les comptes de test ci-dessus pour explorer toutes les fonctionnalités.
+    - paragraph [ref=e49]: © 2026 GREEN T SARL - Tous droits réservés
+    - button "Pas encore de compte ? S'inscrire" [ref=e51]
+  - region "Notifications (F8)":
+    - list
+  - button "Open Next.js Dev Tools" [ref=e57] [cursor=pointer]:
+    - img [ref=e58]
+  - alert [ref=e61]
+```

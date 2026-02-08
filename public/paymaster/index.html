@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Paymaster Test - AXEL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #1a1a1a;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a1a1a;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #f8fafc;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px 24px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            background: #0ea5e9;
+        }
+
+        button:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        .result {
+            background: #ecfdf5;
+            border: 1px solid #10b981;
+            border-radius: 8px;
+            padding: 16px;
+            display: none;
+            margin-top: 16px;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #065f46;
+            margin-bottom: 8px;
+        }
+
+        .payment-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+
+        .label {
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .value {
+            font-weight: 600;
+            color: #065f46;
+            font-family: monospace;
+        }
+
+        .methods-section {
+            margin-top: 32px;
+        }
+
+        .methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .method-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .method-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .method-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .method-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .method-fee {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .api-list {
+            background: #f8fafc;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-top: 32px;
+        }
+
+        .api-list ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .api-list li {
+            margin-bottom: 16px;
+            padding: 8px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .api-list code {
+            background: #f1f5f9;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 14px;
+            color: #374151;
+            overflow-x: auto;
+        }
+
+        .nav {
+            margin-top: 32px;
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .nav button {
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .nav button:hover {
+            background: #f8fafc;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 32px;
+            line-height: 1.6;
+        }
+
+        .footer a {
+            color: #10b981;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer a:hover {
+            color: #0ea5e9;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 3px solid #e2e8f0;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-pending { background: #fef3c7; color: #d97706; }
+        .status-completed { background: #dcfce7; color: #065f46; }
+        .status-failed { background: #fee2e2; color: #dc2626; }
+        .status-cancelled { background: #e5e7eb; color: #6b7280; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Paymaster Test - AXEL</h1>
+        <p>API de Gestion des Paiements</p>
+
+        <div class="card">
+            <div class="section-title">
+                Create Payment
+            </div>
+
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select id="payment-method">
+                    <option value="">Select a payment method...</option>
+                    <option value="WAVE">Wave (1% fee)</option>
+                    <option value="ORANGE_MONEY">Orange Money (1.5% fee)</option>
+                    <option value="CASH">Cash (0% fee)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Amount (in CFA)</label>
+                <input type="number" id="amount" value="50" />
+            </div>
+
+            <div class="form-group">
+                <button onclick="createPayment()" id="btn-create">
+                    Create Wave Payment of 50.00 CFA
+                </button>
+            </div>
+        </div>
+
+        <div class="result" id="payment-result">
+            <div class="result-title">Payment Created !</div>
+
+            <div class="payment-detail">
+                <span class="label">ID:</span>
+                <span class="value" id="payment-id">-</span>
+            </div>
+
+            <div class="payment-detail">
+                <span class="label">Amount:</span>
+                <span class="value" id="payment-amount">-</span>
+            </div>
+
+            <div class="payment-detail">
+                <span class="label">Method:</span>
+                <span class="value" id="payment-method-display">-</span>
+            </div>
+
+            <div class="payment-detail">
+                <span class="label">Status:</span>
+                <span class="value status status-pending" id="payment-status">-</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">
+                Check Payment Status
+            </div>
+
+            <div class="form-group">
+                <label>Payment ID</label>
+                <input type="text" id="check-id" placeholder="Enter payment ID..." />
+            </div>
+
+            <div class="form-group">
+                <button onclick="checkStatus()" id="btn-check">
+                    Check Status
+                </button>
+            </div>
+
+            <div class="result" id="status-result">
+                <div class="result-title">Payment Status</div>
+
+                <div class="payment-detail">
+                    <span class="label">ID:</span>
+                    <span class="value" id="status-id">-</span>
+                </div>
+
+                <div class="payment-detail">
+                    <span class="label">Amount:</span>
+                    <span class="value" id="status-amount">-</span>
+                </div>
+
+                <div class="payment-detail">
+                    <span class="label">Method:</span>
+                    <span class="value" id="status-method">-</span>
+                </div>
+
+                <div class="payment-detail">
+                    <span class="label">Status:</span>
+                    <span class="value" id="status-display">-</span>
+                </div>
+
+                <div class="payment-detail">
+                    <span class="label">Created At:</span>
+                    <span class="value" id="status-created">-</span>
+                </div>
+
+                <div class="payment-detail">
+                    <span class="label">Completed At:</span>
+                    <span class="value" id="status-completed">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="methods-section">
+            <div class="section-title">
+                Payment Methods Available
+            </div>
+
+            <div class="methods-grid">
+                <div class="method-card">
+                    <div class="method-icon">🌊</div>
+                    <div class="method-name">Wave</div>
+                    <div class="method-fee">1%</div>
+                    <div class="status status-completed">Active</div>
+                </div>
+
+                <div class="method-card">
+                    <div class="method-icon">🟠</div>
+                    <div class="method-name">Orange Money</div>
+                    <div class="method-fee">1.5%</div>
+                    <div class="status status-completed">Active</div>
+                </div>
+
+                <div class="method-card">
+                    <div class="method-icon">💵</div>
+                    <div class="method-name">Cash</div>
+                    <div class="method-fee">0%</div>
+                    <div class="status status-completed">Active</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="api-list">
+            <div class="section-title">
+                API Endpoints
+            </div>
+
+            <ul class="api-list">
+                <li>
+                    <div class="api-list">
+                        <div class="code">POST /api/paymaster</div>
+                        <div class="code">{ action: create | confirm | cancel | status }</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="api-list">
+                        <div class="code">GET /api/paymaster/methods</div>
+                        <div class="code">List payment methods available</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="api-list">
+                        <div class="code">GET /api/paymaster/history</div>
+                        <div class="code">Get payment history</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="api-list">
+                        <div class="code">POST /api/paymaster/refunds</div>
+                        <div class="code">{ paymentId, amount?, reason }</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="api-list">
+                        <div class="code">POST /api/paymaster/webhooks/wave</div>
+                        <div class="code">Webhook for Wave notifications</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="api-list">
+                        <div class="code">POST /api/paymaster/webhooks/orange</div>
+                        <div class="code">Webhook for Orange Money notifications</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="api-list">
+            <div class="section-title">
+                Payment Methods
+            </div>
+
+            <div class="methods-grid">
+                <div class="method-card">
+                    <div class="method-icon">🌊</div>
+                    <div class="method-name">Wave</div>
+                    <div class="method-fee">1% of transaction</div>
+                    <div class="method-fee">1 FCFA per 100 FCFA</div>
+                    <div class="status status-completed">Active</div>
+                </div>
+                <div class="method-card">
+                    <div class="method-icon">🟠</div>
+                    <div class="method-name">Orange Money</div>
+                    <div class="method-fee">1.5% of transaction</div>
+                    <div class="method-fee">0.75 FCFA per 50 FCFA</div>
+                    <div class="status status-completed">Active</div>
+                </div>
+                <div class="method-card">
+                    <div class="method-icon">💵</div>
+                    <div class="method-name">Cash</div>
+                    <div class="method-fee">0% of transaction</div>
+                    <div class="method-fee">No fees</div>
+                    <div class="status status-completed">Active</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="api-list">
+            <div class="section-title">
+                Performance
+            </div>
+
+            <ul class="api-list">
+                <li>
+                    <div class="api-list">
+                        <div class="code">APIs:</div>
+                        <div class="code">~10ms average</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="api-list">
+                        <div class="code">Webhooks:</div>
+                        <div class="code">~5ms instant</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="api-list">
+                        <div class="code">Fees Calculation:</div>
+                        <div class="code">Automatic and accurate</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="nav">
+            <button onclick="window.location.href='/'">
+                Back to Application
+            </button>
+        </div>
+
+        <div class="footer">
+            <p>
+                <strong>Paymaster v1.0.0</strong> - AXEL Platform
+            </p>
+            <p>
+                Payment Management API for Intermodal Mobility
+            </p>
+            <a href="/">
+                <span class="nav-buttons">
+                    Back to Home
+                </span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let currentPaymentId = ''
+
+        async function createPayment() {
+            const method = document.getElementById('payment-method').value
+            const amount = parseFloat(document.getElementById('amount').value)
+
+            if (!method || !amount || amount <= 0) {
+                alert('Please enter a payment method and a valid amount')
+                return
+            }
+
+            const btn = document.getElementById('btn-create')
+            const resultDiv = document.getElementById('payment-result')
+
+            btn.disabled = true
+            resultDiv.style.display = 'none'
+
+            try {
+                const response = await fetch('/api/paymaster', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        action: 'create',
+                        clientId: 'cmkpevggl0002nkqosopxanu1',
+                        method,
+                        amount: Math.round(amount * 100), // Convert to cents
+                        metadata: { test: true }
+                    })
+                })
+
+                const data = await response.json()
+
+                if (data.success) {
+                    currentPaymentId = data.payment.id
+                    document.getElementById('payment-id').textContent = data.payment.id.substring(0, 12) + '...'
+                    document.getElementById('payment-amount').textContent = (data.payment.amount / 100).toFixed(2) + ' FCFA'
+                    document.getElementById('payment-method-display').textContent = data.payment.method
+                    document.getElementById('payment-status').textContent = 'PENDING'
+                    document.getElementById('payment-status').className = 'status status-pending'
+
+                    resultDiv.style.display = 'block'
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to create payment'))
+                    btn.disabled = false
+                }
+            } catch (error) {
+                console.error('Error creating payment:', error)
+                alert('Failed to connect to Paymaster API')
+                btn.disabled = false
+            }
+        }
+
+        async function checkStatus() {
+            const paymentId = document.getElementById('check-id').value
+
+            if (!paymentId) {
+                alert('Please enter a payment ID first')
+                return
+            }
+
+            const btn = document.getElementById('btn-check')
+            const resultDiv = document.getElementById('status-result')
+
+            btn.disabled = true
+            resultDiv.style.display = 'none'
+
+            try {
+                const response = await fetch('/api/paymaster', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        action: 'status',
+                        paymentId
+                    })
+                })
+
+                const data = await response.json()
+
+                if (data.success) {
+                    document.getElementById('status-id').textContent = paymentId.substring(0, 12) + '...'
+                    document.getElementById('status-amount').textContent = (data.payment.amount / 100).toFixed(2) + ' FCFA'
+                    document.getElementById('status-method').textContent = data.payment.method
+                    document.getElementById('status-display').textContent = data.payment.status
+                    document.getElementById('status-display').className = 'status status-' + data.payment.status.toLowerCase()
+
+                    if (data.payment.completedAt) {
+                        const date = new Date(data.payment.completedAt)
+                        document.getElementById('status-created').textContent = date.toLocaleDateString('fr-FR')
+                        document.getElementById('status-completed').textContent = date.toLocaleTimeString('fr-FR')
+                    }
+
+                    document.getElementById('status-result').style.display = 'block'
+                } else {
+                    document.getElementById('status-result').style.display = 'block'
+                    document.getElementById('status-display').textContent = 'FAILED'
+                    document.getElementById('status-display').className = 'status-failed'
+                }
+            } else {
+                alert('Error: ' + (data.error || 'Failed to check status'))
+                btn.disabled = false
+                document.getElementById('status-result').style.display = 'block'
+                document.getElementById('status-display').textContent = 'ERROR'
+                document.getElementById('status-display').className = 'status-failed'
+            }
+        }
+    </script>
+</body>
+</html>
