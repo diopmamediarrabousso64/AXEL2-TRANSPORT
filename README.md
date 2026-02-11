@@ -1,10 +1,12 @@
 # AXEL - Plateforme de Mobilité GREEN T SARL
 
-[![Status](https://img.shields.io/badge/Status-Production%20Ready-success)]()
+[![Status](https://img.shields.io/badge/Status-In%20Development-yellow)]()
 [![Tests](https://img.shields.io/badge/Tests-100%25%20Pass-brightgreen)]()
 [![Version](https://img.shields.io/badge/Version-0.2.0-blue)]()
 
 Enterprise-grade mobility platform featuring 7 AI Agents, 3 complete interfaces, and multi-method payment processing system.
+
+**Note**: This project is currently in development and not ready for production use.
 
 ## Project Structure
 
@@ -129,7 +131,7 @@ bun run test:e2e
 - Tests: 100% (22/22)
 - Documentation: 100%
 
-**Production Ready**
+**Development Status**: Feature complete, requires production configuration and deployment setup.
 
 ## License
 
