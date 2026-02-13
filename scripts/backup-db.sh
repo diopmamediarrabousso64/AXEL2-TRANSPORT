@@ -1,38 +1,34 @@
 #!/bin/bash
-# AXEL Database Backup Script
 
-# Configuration
+# Database Backup Script for AXEL Platform
+# Usage: ./scripts/backup-db.sh
+
+set -e
+
 BACKUP_DIR="./backups"
-TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
-DATABASE_URL=$(grep DATABASE_URL .env | cut -d '=' -f2 | tr -d '"')
+TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+BACKUP_FILE="$BACKUP_DIR/axel_backup_$TIMESTAMP.sql"
 
 # Create backup directory if it doesn't exist
-mkdir -p $BACKUP_DIR
+mkdir -p "$BACKUP_DIR"
 
-echo "Starting database backup for AXEL..."
-
-# We use prisma to possibly export or just pg_dump if it's postgres
-# Assuming PostgreSQL as common choice for production AXEL
-if [[ $DATABASE_URL == postgresql* ]]; then
-  # Extract DB name from URL if possible or use a default
-  DB_NAME=$(echo $DATABASE_URL | awk -F'/' '{print $NF}' | awk -F'?' '{print $1}')
-  FILENAME="$BACKUP_DIR/axel_db_$TIMESTAMP.sql"
-  
-  echo "Backing up PostgreSQL database: $DB_NAME"
-  # This requires pg_dump to be installed
-  pg_dump "$DATABASE_URL" > "$FILENAME"
-  
-  if [ $? -eq 0 ]; then
-    echo "Backup successful: $FILENAME"
-    # Keep only last 7 days of backups
-    find $BACKUP_DIR -name "axel_db_*.sql" -mtime +7 -delete
-  else
-    echo "Backup failed!"
+# Extract database credentials from DATABASE_URL
+if [ -z "$DATABASE_URL" ]; then
+    echo "Error: DATABASE_URL environment variable not set"
     exit 1
-  fi
-else
-  echo "Unsupported database for automatic backup or DATABASE_URL not found."
-  # Alternate: Prisma export (if applicable/JSON)
-  # npx prisma db pull ... 
-  exit 1
 fi
+
+echo "Starting database backup..."
+
+# Backup using pg_dump
+docker-compose exec -T postgres pg_dump -U axel axel > "$BACKUP_FILE"
+
+# Compress backup
+gzip "$BACKUP_FILE"
+
+echo "Backup completed: ${BACKUP_FILE}.gz"
+
+# Keep only last 7 days of backups
+find "$BACKUP_DIR" -name "*.sql.gz" -mtime +7 -delete
+
+echo "Old backups cleaned up"
