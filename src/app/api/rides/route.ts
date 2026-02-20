@@ -5,6 +5,7 @@ import { rideCreateSchema } from '@/lib/validations/rides'
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { ApiError, handleApiError, successResponse } from '@/lib/api-error'
+import { getCache, setCache } from '@/lib/cache'
 
 // GET /api/rides - Get all rides or filter by status
 export async function GET(request: NextRequest) {
@@ -38,6 +39,13 @@ export async function GET(request: NextRequest) {
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || '50')
     const skip = (page - 1) * limit
+
+    // Cache key based on query params
+    const cacheKey = `rides:${session.user.role}:${session.user.id}:${status || 'all'}:${page}`
+    const cached = await getCache(cacheKey)
+    if (cached) {
+      return successResponse(cached)
+    }
 
     const where: any = {}
 
@@ -83,13 +91,20 @@ export async function GET(request: NextRequest) {
       db.ride.count({ where })
     ])
 
-    return successResponse({
+    const result = {
       rides,
       pagination: {
         total,
         page,
         limit,
         totalPages: Math.ceil(total / limit)
+      }
+    }
+
+    // Cache for 2 minutes
+    await setCache(cacheKey, result, 120)
+
+    return successResponse(result)
       }
     })
   } catch (error) {
