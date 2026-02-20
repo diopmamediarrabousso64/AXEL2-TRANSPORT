@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { getCache, setCache } from '@/lib/cache'
 
 /**
  * Loyalty Creator Agent - Customer Retention & Promotions
@@ -17,7 +18,14 @@ export async function POST(request: NextRequest) {
     const { action, clientId } = body
 
     if (action === 'analyze') {
-      return await analyzeClient(clientId)
+      // Check cache for analysis
+      const cacheKey = `loyalty:analyze:${clientId}`
+      const cached = await getCache(cacheKey)
+      if (cached) return NextResponse.json(cached)
+      
+      const result = await analyzeClient(clientId)
+      await setCache(cacheKey, result, 300) // 5 min
+      return result
     } else if (action === 'send-promo') {
       const { promoCode, message } = body
       return await sendPromo(clientId, promoCode, message)
