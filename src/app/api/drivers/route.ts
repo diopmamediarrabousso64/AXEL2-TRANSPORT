@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { DriverStatus } from '@prisma/client'
+import { getCache, setCache } from '@/lib/cache'
 
 // GET /api/drivers - Get all drivers or filter
 export async function GET(request: NextRequest) {
@@ -10,6 +11,13 @@ export async function GET(request: NextRequest) {
     const lat = searchParams.get('lat')
     const lng = searchParams.get('lng')
     const radius = searchParams.get('radius') || '5000' // 5km default
+
+    // Cache key
+    const cacheKey = `drivers:${status || 'all'}:${lat || ''}:${lng || ''}`
+    const cached = await getCache(cacheKey)
+    if (cached) {
+      return NextResponse.json({ success: true, drivers: cached })
+    }
 
     const where: any = {}
     if (status) where.status = status as DriverStatus
@@ -37,6 +45,9 @@ export async function GET(request: NextRequest) {
       orderBy: { lastLocationUpdate: 'desc' },
       take: 50,
     })
+
+    // Cache for 1 minute (drivers location changes frequently)
+    await setCache(cacheKey, drivers, 60)
 
     return NextResponse.json({ success: true, drivers })
   } catch (error) {
