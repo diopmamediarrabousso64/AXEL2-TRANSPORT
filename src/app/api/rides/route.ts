@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
       return successResponse(cached)
     }
 
-    const where: any = {}
+    const where: Record<string, unknown> = {}
 
     // RBAC: Clients can only see their rides
     if (session.user.role === 'CLIENT') {

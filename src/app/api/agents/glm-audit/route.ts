@@ -222,7 +222,7 @@ async function testPricingConsistency() {
   })
 
   let inconsistencies = 0
-  const issues: any[] = []
+  const issues: unknown[] = []
 
   for (const ride of recentRides) {
     // Check commission consistency

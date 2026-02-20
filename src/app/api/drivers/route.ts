@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: true, drivers: cached })
     }
 
-    const where: any = {}
+    const where: Record<string, unknown> = {}
     if (status) where.status = status as DriverStatus
     if (lat && lng) {
       // Find drivers within radius (simplified)
@@ -68,7 +68,7 @@ export async function PATCH(
     const body = await request.json()
     const { status, currentLat, currentLng } = body
 
-    const updateData: any = {}
+    const updateData: Record<string, unknown> = {}
 
     if (status) {
       updateData.status = status as DriverStatus
