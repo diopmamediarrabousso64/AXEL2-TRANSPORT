@@ -1,7 +1,50 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
+// Rate limiting storage
+const rateLimit = new Map<string, { count: number; resetTime: number }>()
+
+const RATE_LIMIT = 100 // requests per window
+const WINDOW = 60 * 1000 // 1 minute
+
+function getRateLimitKey(req: NextRequest): string {
+  return req.ip || req.headers.get('x-forwarded-for') || 'anonymous'
+}
+
+function checkRateLimit(key: string): boolean {
+  const now = Date.now()
+  const record = rateLimit.get(key)
+
+  if (!record || now > record.resetTime) {
+    rateLimit.set(key, { count: 1, resetTime: now + WINDOW })
+    return true
+  }
+
+  if (record.count >= RATE_LIMIT) {
+    return false
+  }
+
+  record.count++
+  return true
+}
+
 export function proxy(req: NextRequest) {
+  // Rate limiting for API routes
+  if (req.nextUrl.pathname.startsWith('/api')) {
+    const key = getRateLimitKey(req)
+    
+    if (!checkRateLimit(key)) {
+      return new NextResponse('Too Many Requests', { 
+        status: 429,
+        headers: {
+          'Retry-After': '60',
+          'X-RateLimit-Limit': RATE_LIMIT.toString(),
+          'X-RateLimit-Remaining': '0',
+        }
+      })
+    }
+  }
+
   const response = NextResponse.next()
 
   // CORS config
