@@ -5,7 +5,7 @@ import { rideCreateSchema } from '@/lib/validations/rides'
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { ApiError, handleApiError, successResponse } from '@/lib/api-error'
-import { getCache, setCache } from '@/lib/cache'
+import { getCache, setCache, deleteCachePattern } from '@/lib/cache'
 
 // GET /api/rides - Get all rides or filter by status
 export async function GET(request: NextRequest) {
@@ -300,6 +300,9 @@ export async function POST(request: NextRequest) {
         userAgent: request.headers.get('user-agent') || 'unknown',
       },
     })
+
+    // Invalidate rides cache
+    await deleteCachePattern('rides:*')
 
     return successResponse({
       ride,

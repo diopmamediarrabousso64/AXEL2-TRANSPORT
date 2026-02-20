@@ -46,3 +46,14 @@ export async function deleteCache(key: string): Promise<void> {
         logger.error(`Cache DEL error for key ${key}:`, err)
     }
 }
+
+export async function deleteCachePattern(pattern: string): Promise<void> {
+    try {
+        const keys = await redis.keys(pattern)
+        if (keys.length > 0) {
+            await redis.del(...keys)
+        }
+    } catch (err) {
+        logger.error(`Cache DEL pattern error for ${pattern}:`, err)
+    }
+}
