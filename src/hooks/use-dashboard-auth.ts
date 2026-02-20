@@ -51,7 +51,7 @@ export function useDashboardAuth() {
                         }
                     }
                 } catch (e) {
-                    console.error(e)
+                    logger.error(e)
                 }
             }
 
@@ -67,7 +67,7 @@ export function useDashboardAuth() {
                         }
                     }
                 } catch (e) {
-                    console.error(e)
+                    logger.error(e)
                 }
             }
 

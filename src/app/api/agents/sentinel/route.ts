@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     )
   } catch (error) {
-    console.error('Sentinel Agent error:', error)
+    logger.error('Sentinel Agent error:', error)
     return NextResponse.json(
       { error: 'Erreur Sentinel Agent' },
       { status: 500 }
@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
       status: 'ACTIVE',
     })
   } catch (error) {
-    console.error('Get alerts error:', error)
+    logger.error('Get alerts error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération des alertes' },
       { status: 500 }

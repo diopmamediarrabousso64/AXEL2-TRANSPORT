@@ -34,7 +34,7 @@ export async function GET(
 
     return NextResponse.json({ success: true, ride })
   } catch (error) {
-    console.error('Get ride error:', error)
+    logger.error('Get ride error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération de la course' },
       { status: 500 }
@@ -206,7 +206,7 @@ export async function PATCH(
               data: { status: DriverStatus.ONLINE },
             })
           } catch (driverError) {
-            console.error('Error updating driver status during cancel:', driverError)
+            logger.error('Error updating driver status during cancel:', driverError)
             // Don't fail the entire cancel if driver update fails
             // The ride will still be cancelled
           }
@@ -264,7 +264,7 @@ export async function PATCH(
           },
         })
       } catch (auditError) {
-        console.error('Error creating audit log:', auditError)
+        logger.error('Error creating audit log:', auditError)
         // Don't fail the entire operation if audit log creation fails
       }
     }
@@ -275,7 +275,7 @@ export async function PATCH(
       message,
     })
   } catch (error) {
-    console.error('Update ride error:', error)
+    logger.error('Update ride error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la mise à jour de la course' },
       { status: 500 }

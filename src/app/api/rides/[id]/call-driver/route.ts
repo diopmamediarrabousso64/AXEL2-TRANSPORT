@@ -70,7 +70,7 @@ export async function POST(
       },
     })
   } catch (error) {
-    console.error('Call driver error:', error)
+    logger.error('Call driver error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de l\'appel du chauffeur' },
       { status: 500 }

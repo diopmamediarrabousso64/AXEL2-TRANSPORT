@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
       message: 'Configuration récupérée avec succès',
     })
   } catch (error) {
-    console.error('Get config error:', error)
+    logger.error('Get config error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération de la configuration' },
       { status: 500 }
@@ -145,7 +145,7 @@ export async function PATCH(request: NextRequest) {
       message: 'Configuration mise à jour avec succès',
     })
   } catch (error) {
-    console.error('Update config error:', error)
+    logger.error('Update config error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la mise à jour de la configuration' },
       { status: 500 }

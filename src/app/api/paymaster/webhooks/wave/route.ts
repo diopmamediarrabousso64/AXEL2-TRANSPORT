@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     // Log le webhook
-    console.log('Wave Webhook received:', body);
+    logger.info('Wave Webhook received:', body);
 
     // Extraire les informations du webhook Wave
     const {
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!payment) {
-      console.log('Payment not found for reference:', payment_id);
+      logger.info('Payment not found for reference:', payment_id);
       return NextResponse.json({ received: true });
     }
 
@@ -100,10 +100,10 @@ export async function POST(request: NextRequest) {
       data: updateData,
     });
 
-    console.log('Wave webhook processed successfully');
+    logger.info('Wave webhook processed successfully');
     return NextResponse.json({ received: true });
   } catch (error) {
-    console.error('Wave webhook error:', error);
+    logger.error('Wave webhook error:', error);
     // Toujours retourner 200 pour éviter que Wave renvoie le webhook
     return NextResponse.json({ received: true });
   }

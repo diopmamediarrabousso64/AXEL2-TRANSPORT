@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Payment history error:', error);
+    logger.error('Payment history error:', error);
     return NextResponse.json(
       { success: false, error: 'Erreur lors de la récupération de l\'historique' },
       { status: 500 }

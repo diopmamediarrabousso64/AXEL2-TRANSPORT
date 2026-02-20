@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
       message: 'Remboursement traité avec succès',
     });
   } catch (error) {
-    console.error('Refund error:', error);
+    logger.error('Refund error:', error);
     return NextResponse.json(
       { success: false, error: 'Erreur lors du traitement du remboursement' },
       { status: 500 }
@@ -175,7 +175,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Refunds history error:', error);
+    logger.error('Refunds history error:', error);
     return NextResponse.json(
       { success: false, error: 'Erreur lors de la récupération de l\'historique' },
       { status: 500 }

@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     )
   } catch (error) {
-    console.error('Dynamic Pricer Agent error:', error)
+    logger.error('Dynamic Pricer Agent error:', error)
     return NextResponse.json(
       { error: 'Erreur Dynamic Pricer Agent' },
       { status: 500 }
@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
       status: 'ACTIVE',
     })
   } catch (error) {
-    console.error('Get pricing error:', error)
+    logger.error('Get pricing error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération des prix' },
       { status: 500 }

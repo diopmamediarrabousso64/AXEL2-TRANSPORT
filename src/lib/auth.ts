@@ -88,7 +88,7 @@ export const authOptions: NextAuthOptions = {
                         }
                     })
                 } catch (e) {
-                    console.error("Failed to create audit log", e)
+                    logger.error("Failed to create audit log", e)
                 }
 
                 return {

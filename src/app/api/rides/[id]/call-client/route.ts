@@ -70,7 +70,7 @@ export async function POST(
       },
     })
   } catch (error) {
-    console.error('Call client error:', error)
+    logger.error('Call client error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de l\'appel du client' },
       { status: 500 }

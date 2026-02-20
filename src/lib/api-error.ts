@@ -41,7 +41,7 @@ function isPrismaError(
 
 // Gestion centralisée des erreurs
 export function handleApiError(error: unknown) {
-  console.error('API Error:', error)
+  logger.error('API Error:', error)
 
   // ✅ Gestion des erreurs custom
   if (error instanceof ApiError) {

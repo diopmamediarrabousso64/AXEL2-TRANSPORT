@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     )
   } catch (error) {
-    console.error('SkyWatch Agent error:', error)
+    logger.error('SkyWatch Agent error:', error)
     return NextResponse.json(
       { error: 'Erreur SkyWatch Agent' },
       { status: 500 }
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
       status: 'ACTIVE',
     })
   } catch (error) {
-    console.error('Get weather error:', error)
+    logger.error('Get weather error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération météo' },
       { status: 500 }
@@ -115,7 +115,7 @@ async function simulateWeatherAPI(location: string) {
 }
 
 async function triggerDynamicPricer(zone: string, weatherImpact: boolean, modifier: number) {
-  console.log(`[SkyWatch] Signaling Dynamic Pricer for ${zone}, weather impact: ${weatherImpact}`)
+  logger.info(`[SkyWatch] Signaling Dynamic Pricer for ${zone}, weather impact: ${weatherImpact}`)
 
   await db.pricingHistory.create({
     data: { zone, basePrice: 20000, currentPrice: 20000, weatherModifier: modifier, demandModifier: 1.0, recordedAt: new Date() },

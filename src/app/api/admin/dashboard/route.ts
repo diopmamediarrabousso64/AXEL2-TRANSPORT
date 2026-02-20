@@ -116,7 +116,7 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
-    console.error('Get admin dashboard error:', error)
+    logger.error('Get admin dashboard error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération du dashboard admin' },
       { status: 500 }

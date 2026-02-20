@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ success: true, drivers })
   } catch (error) {
-    console.error('Get drivers error:', error)
+    logger.error('Get drivers error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération des chauffeurs' },
       { status: 500 }
@@ -106,7 +106,7 @@ export async function PATCH(
       message: 'Chauffeur mis à jour',
     })
   } catch (error) {
-    console.error('Update driver error:', error)
+    logger.error('Update driver error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la mise à jour du chauffeur' },
       { status: 500 }

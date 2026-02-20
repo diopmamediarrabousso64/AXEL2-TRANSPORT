@@ -15,7 +15,7 @@ export function useDriverActions(user: User | null) {
             const data = await response.json()
             if (response.ok) setPendingRides(data.rides || [])
         } catch (error) {
-            console.error(error)
+            logger.error(error)
         }
     }, [])
 
@@ -26,7 +26,7 @@ export function useDriverActions(user: User | null) {
             const data = await response.json()
             if (response.ok) setDriverEarnings(data.driver)
         } catch (error) {
-            console.error(error)
+            logger.error(error)
         }
     }, [user?.driverId])
 

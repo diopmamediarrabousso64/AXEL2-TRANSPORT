@@ -100,7 +100,7 @@ function LoginForm() {
       })
 
       if (result?.error) {
-        console.error('NextAuth Error:', result.error)
+        logger.error('NextAuth Error:', result.error)
         toast.error('Erreur de session', {
           description: result.error
         })
@@ -159,7 +159,7 @@ function LoginForm() {
         }
       }
     } catch (error: any) {
-      console.error('Login error:', error)
+      logger.error('Login error:', error)
       // Fallback to demo data
       let user
       const isAdmin = email === testCredentials.admin.email && password === testCredentials.admin.pass

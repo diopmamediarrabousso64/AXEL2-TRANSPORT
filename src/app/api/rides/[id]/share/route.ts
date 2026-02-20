@@ -67,7 +67,7 @@ export async function POST(
       },
     })
   } catch (error) {
-    console.error('Share ride error:', error)
+    logger.error('Share ride error:', error)
     return NextResponse.json(
       { error: 'Erreur lors du partage du trajet' },
       { status: 500 }

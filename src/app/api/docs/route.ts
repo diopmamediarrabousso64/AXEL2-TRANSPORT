@@ -111,7 +111,7 @@ function generateSwaggerHTML() {
         },
         oauth2RedirectUrl: window.location.origin + '/api/docs/oauth2-redirect',
         onComplete: function() {
-          console.log('Swagger UI loaded successfully');
+          logger.info('Swagger UI loaded successfully');
           
           // Add custom header info
           const infoDiv = document.createElement('div');
@@ -176,7 +176,7 @@ export async function GET(request: NextRequest) {
       }
     });
   } catch (error) {
-    console.error('Error generating Swagger UI:', error);
+    logger.error('Error generating Swagger UI:', error);
     
     return NextResponse.json(
       { error: 'Failed to generate API documentation' },

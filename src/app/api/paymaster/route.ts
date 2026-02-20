@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error('Paymaster error:', error);
+    logger.error('Paymaster error:', error);
     return NextResponse.json(
       { success: false, error: 'Erreur lors du traitement du paiement' },
       { status: 500 }

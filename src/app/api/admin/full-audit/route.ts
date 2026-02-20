@@ -101,7 +101,7 @@ export async function GET(
       message: `${auditLogs.length} logs d'audit récupérés`,
     })
   } catch (error) {
-    console.error('Full audit error:', error)
+    logger.error('Full audit error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération des logs d\'audit' },
       { status: 500 }

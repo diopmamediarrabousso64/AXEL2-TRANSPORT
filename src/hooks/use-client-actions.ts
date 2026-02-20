@@ -36,7 +36,7 @@ export function useClientActions(user: User | null) {
                     setCurrentRide(null)
                 }
             } catch (error) {
-                console.error("Erreur lors du chargement de la course active:", error)
+                logger.error("Erreur lors du chargement de la course active:", error)
             }
         }
 

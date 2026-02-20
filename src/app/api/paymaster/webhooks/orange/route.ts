@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     // Log le webhook
-    console.log('Orange Money Webhook received:', body);
+    logger.info('Orange Money Webhook received:', body);
 
     // Extraire les informations du webhook Orange Money
     const {
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!payment) {
-      console.log('Payment not found for reference:', transaction_id);
+      logger.info('Payment not found for reference:', transaction_id);
       return NextResponse.json({ received: true });
     }
 
@@ -100,10 +100,10 @@ export async function POST(request: NextRequest) {
       data: updateData,
     });
 
-    console.log('Orange Money webhook processed successfully');
+    logger.info('Orange Money webhook processed successfully');
     return NextResponse.json({ received: true });
   } catch (error) {
-    console.error('Orange Money webhook error:', error);
+    logger.error('Orange Money webhook error:', error);
     // Toujours retourner 200 pour éviter que Orange Money renvoie le webhook
     return NextResponse.json({ received: true });
   }

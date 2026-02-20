@@ -40,7 +40,7 @@ export async function GET(
 
     return NextResponse.json({ success: true, driver })
   } catch (error) {
-    console.error('Get driver error:', error)
+    logger.error('Get driver error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération du chauffeur' },
       { status: 500 }
@@ -88,7 +88,7 @@ export async function DELETE(
       message: 'Chauffeur suspendu avec succès',
     })
   } catch (error) {
-    console.error('Delete driver error:', error)
+    logger.error('Delete driver error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la suspension du chauffeur' },
       { status: 500 }
@@ -148,7 +148,7 @@ export async function POST(
       message: 'Demande de virement soumise avec succès',
     })
   } catch (error) {
-    console.error('Create payout error:', error)
+    logger.error('Create payout error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la création du virement' },
       { status: 500 }

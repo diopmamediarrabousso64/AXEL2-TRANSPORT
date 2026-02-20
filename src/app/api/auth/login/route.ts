@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
       message: 'Connexion réussie',
     })
   } catch (error) {
-    console.error('Login error:', error)
+    logger.error('Login error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la connexion' },
       { status: 500 }

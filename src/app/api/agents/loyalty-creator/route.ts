@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     )
   } catch (error) {
-    console.error('Loyalty Creator Agent error:', error)
+    logger.error('Loyalty Creator Agent error:', error)
     return NextResponse.json(
       { error: 'Erreur Loyalty Creator Agent' },
       { status: 500 }
@@ -75,7 +75,7 @@ export async function GET(request: NextRequest) {
       status: 'ACTIVE',
     })
   } catch (error) {
-    console.error('Get loyalty data error:', error)
+    logger.error('Get loyalty data error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération des données de fidélité' },
       { status: 500 }
@@ -207,7 +207,7 @@ async function sendPromo(clientId: string, promoCode: string, message: string) {
   })
 
   // In production, trigger SMS/Push notification
-  console.log(`[Loyalty Creator] Sending promo to ${clientId}: ${promoCode} - ${message}`)
+  logger.info(`[Loyalty Creator] Sending promo to ${clientId}: ${promoCode} - ${message}`)
 
   return NextResponse.json({
     success: true,

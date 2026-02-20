@@ -115,7 +115,7 @@ export class PaymasterClient {
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error('Paymaster createPayment error:', error);
+      logger.error('Paymaster createPayment error:', error);
       return {
         success: false,
         error: 'Erreur lors de la création du paiement',
@@ -144,7 +144,7 @@ export class PaymasterClient {
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error('Paymaster confirmPayment error:', error);
+      logger.error('Paymaster confirmPayment error:', error);
       return {
         success: false,
         error: 'Erreur lors de la confirmation du paiement',
@@ -172,7 +172,7 @@ export class PaymasterClient {
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error('Paymaster cancelPayment error:', error);
+      logger.error('Paymaster cancelPayment error:', error);
       return {
         success: false,
         error: 'Erreur lors de l\'annulation du paiement',
@@ -199,7 +199,7 @@ export class PaymasterClient {
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error('Paymaster getPaymentStatus error:', error);
+      logger.error('Paymaster getPaymentStatus error:', error);
       return {
         success: false,
         error: 'Erreur lors de la récupération du statut',
@@ -232,7 +232,7 @@ export class PaymasterClient {
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error('Paymaster getPaymentHistory error:', error);
+      logger.error('Paymaster getPaymentHistory error:', error);
       return {
         success: false,
         error: 'Erreur lors de la récupération de l\'historique',
@@ -249,7 +249,7 @@ export class PaymasterClient {
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error('Paymaster getPaymentMethods error:', error);
+      logger.error('Paymaster getPaymentMethods error:', error);
       return {
         success: false,
         error: 'Erreur lors de la récupération des méthodes de paiement',
@@ -273,7 +273,7 @@ export class PaymasterClient {
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error('Paymaster createRefund error:', error);
+      logger.error('Paymaster createRefund error:', error);
       return {
         success: false,
         error: 'Erreur lors de la création du remboursement',
@@ -302,7 +302,7 @@ export class PaymasterClient {
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error('Paymaster getRefundHistory error:', error);
+      logger.error('Paymaster getRefundHistory error:', error);
       return {
         success: false,
         error: 'Erreur lors de la récupération de l\'historique des remboursements',
