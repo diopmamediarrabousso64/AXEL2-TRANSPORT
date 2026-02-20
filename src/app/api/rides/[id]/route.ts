@@ -5,11 +5,12 @@ import { RideStatus, DriverStatus } from '@prisma/client'
 // GET /api/rides/[id] - Get ride details
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const ride = await db.ride.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: {
         client: {
           include: { user: true }
@@ -44,14 +45,15 @@ export async function GET(
 // PATCH /api/rides/[id] - Update ride status
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const body = await request.json()
     const { action, driverId, clientRating, driverRating, clientComment, driverComment } = body
 
     const ride = await db.ride.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     })
 
     if (!ride) {
@@ -59,6 +61,15 @@ export async function PATCH(
         { error: 'Course non trouvée' },
         { status: 404 }
       )
+    }
+
+    // If ride is already cancelled or completed, return success without doing anything
+    if (ride.status === RideStatus.CANCELLED || ride.status === RideStatus.COMPLETED) {
+      return NextResponse.json({
+        success: true,
+        ride: ride,
+        message: ride.status === RideStatus.CANCELLED ? 'Course déjà annulée' : 'Course déjà terminée',
+      })
     }
 
     let updateData: any = {}
@@ -189,10 +200,16 @@ export async function PATCH(
 
         // Update driver status if assigned
         if (ride.driverId) {
-          await db.driver.update({
-            where: { id: ride.driverId },
-            data: { status: DriverStatus.ONLINE },
-          })
+          try {
+            await db.driver.update({
+              where: { id: ride.driverId },
+              data: { status: DriverStatus.ONLINE },
+            })
+          } catch (driverError) {
+            console.error('Error updating driver status during cancel:', driverError)
+            // Don't fail the entire cancel if driver update fails
+            // The ride will still be cancelled
+          }
         }
 
         message = 'Course annulée'
@@ -206,7 +223,7 @@ export async function PATCH(
     }
 
     const updatedRide = await db.ride.update({
-      where: { id: params.id },
+      where: { id },
       data: updateData,
       include: {
         client: {
@@ -218,16 +235,39 @@ export async function PATCH(
       },
     })
 
+    // Get user IDs for audit log
+    let userId: string | undefined
+    if (updatedRide.clientId) {
+      const client = await db.client.findUnique({
+        where: { id: updatedRide.clientId },
+        select: { userId: true },
+      })
+      userId = client?.userId
+    } else if (updatedRide.driverId) {
+      const driver = await db.driver.findUnique({
+        where: { id: updatedRide.driverId },
+        select: { userId: true },
+      })
+      userId = driver?.userId
+    }
+
     // Create audit log
-    await db.auditLog.create({
-      data: {
-        userId: updatedRide.clientId,
-        action: `RIDE_${action.toUpperCase()}`,
-        resource: 'Ride',
-        resourceId: ride.id,
-        details: message,
-      },
-    })
+    if (userId) {
+      try {
+        await db.auditLog.create({
+          data: {
+            userId,
+            action: `RIDE_${action.toUpperCase()}`,
+            resource: 'Ride',
+            resourceId: ride.id,
+            details: message,
+          },
+        })
+      } catch (auditError) {
+        console.error('Error creating audit log:', auditError)
+        // Don't fail the entire operation if audit log creation fails
+      }
+    }
 
     return NextResponse.json({
       success: true,

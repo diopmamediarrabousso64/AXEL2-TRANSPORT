@@ -12,45 +12,43 @@ Enterprise-grade mobility platform featuring 7 AI Agents, 3 complete interfaces,
 
 ```
 AXEL2/
-├── src/                      # Code source
+├── src/                      # Source code
 │   ├── app/                  # Next.js App Router
-│   │   ├── api/             # 30 endpoints API
-│   │   ├── login/           # Page connexion
-│   │   ├── register/        # Page inscription
-│   │   └── page.tsx         # 3 interfaces (Client/Driver/Admin)
-│   ├── components/          # Composants React
-│   ├── hooks/               # Custom hooks
-│   ├── lib/                 # Utilitaires
-│   └── types/               # Types TypeScript
+│   ├── components/           # React components
+│   ├── hooks/                # Custom hooks
+│   ├── lib/                  # Utilities & services
+│   └── types/                # TypeScript types
 │
-├── prisma/                   # Base de données
-│   ├── schema.prisma        # 20+ modèles
-│   ├── seed.ts              # Données de test
-│   └── migrations/          # Migrations
+├── prisma/                   # Database
+│   ├── schema.prisma         # Schema definition
+│   ├── seed.ts               # Seed data
+│   └── migrations/           # Database migrations
+│
+├── infrastructure/           # Deployment
+│   ├── Dockerfile            # Container image
+│   ├── docker-compose.yml    # Local development
+│   └── Caddyfile             # Reverse proxy
+│
+├── config/                   # Configuration files
+│   ├── jest.config.js        # Jest testing
+│   ├── playwright.config.ts  # E2E testing
+│   ├── eslint.config.mjs     # Linting
+│   └── lighthouserc.json     # Performance
 │
 ├── docs/                     # Documentation
-│   ├── reports/             # Rapports QA et livraison
-│   ├── tests/               # Rapports de tests
-│   ├── guides/              # Guides utilisateur
-│   ├── agents.md            # Documentation AI Agents
-│   ├── infrastructure.md    # Infrastructure
-│   └── deployment.md        # Déploiement
+│   ├── reports/              # QA & audit reports
+│   ├── tests/                # Test reports
+│   └── guides/               # User guides
 │
-├── tests/                    # Tests
-│   ├── scripts/             # Scripts de test
-│   └── e2e/                 # Tests Playwright
+├── tests/                    # Test suites
+│   ├── e2e/                  # End-to-end tests
+│   └── scripts/              # Test scripts
 │
-├── mobile-apps/              # Applications mobiles
-│   └── axel-mobile/         # React Native app
-│
-├── archive/                  # Archives
-│   ├── corrections/         # Historique corrections
-│   ├── verification/        # Rapports vérification
-│   └── updates/             # Mises à jour
-│
-├── scripts/                  # Scripts utilitaires
-├── public/                   # Assets statiques
-└── skills/                   # AI Skills (LLM, TTS, etc.)
+├── reports/                  # Audit reports
+├── archive/                  # Historical files
+├── mobile-apps/              # Mobile applications
+├── scripts/                  # Utility scripts
+└── .dev-tools/               # Development tools
 ```
 
 ## Quick Start

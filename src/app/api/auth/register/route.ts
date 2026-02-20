@@ -1,25 +1,21 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { db } from '@/lib/db';
+import { hash } from 'bcryptjs';
+import { registerSchema } from '@/lib/validations/auth';
+import { VehicleType } from '@prisma/client';
+import { ApiError, handleApiError, successResponse } from '@/lib/api-error';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { email, password, name, phone, role, vehicleType, vehiclePlate, vehicleModel } = body;
 
-    // Validation
-    if (!email || !password || !name || !role) {
-      return NextResponse.json(
-        { success: false, error: 'Tous les champs obligatoires doivent être remplis' },
-        { status: 400 }
-      );
+    // Validation Zod
+    const result = registerSchema.safeParse(body);
+    if (!result.success) {
+      throw new ApiError('Données invalides', 400, result.error.flatten());
     }
 
-    if (role !== 'CLIENT' && role !== 'DRIVER') {
-      return NextResponse.json(
-        { success: false, error: 'Rôle invalide' },
-        { status: 400 }
-      );
-    }
+    const { email, password, name, phone, role, vehicleType, vehiclePlate, vehicleModel } = result.data;
 
     // Vérifier si l'email existe déjà
     const existingUser = await db.user.findUnique({
@@ -27,82 +23,78 @@ export async function POST(request: NextRequest) {
     });
 
     if (existingUser) {
-      return NextResponse.json(
-        { success: false, error: 'Cet email est déjà utilisé' },
-        { status: 400 }
-      );
+      throw new ApiError('Cet email est déjà utilisé', 409);
     }
+
+    // Hasher le mot de passe
+    const hashedPassword = await hash(password, 12);
 
     // Créer l'utilisateur
     const user = await db.user.create({
       data: {
         email,
-        password, // Dans un vrai système, hasher le mot de passe
+        passwordHash: hashedPassword,
         role,
         name,
-        phone,
+        phone: phone || null,
+        status: 'ACTIVE',
       },
     });
 
     // Si c'est un chauffeur, créer le profil chauffeur
-    let driverData = null;
     if (role === 'DRIVER') {
-      if (!vehicleType || !vehiclePlate || !vehicleModel) {
-        return NextResponse.json(
-          { success: false, error: 'Informations véhicule requises pour les chauffeurs' },
-          { status: 400 }
-        );
-      }
+      const prismaVehicleType: VehicleType = vehicleType === 'VTC' ? 'VTC_AXEL' : 'TAXI_JAUNE';
 
-      driverData = await db.driver.create({
+      await db.driver.create({
         data: {
           userId: user.id,
-          vehicleType: vehicleType as 'VTC' | 'TAXI',
-          vehiclePlate,
-          vehicleModel,
-          isOnline: false,
-          rating: 0,
+          vehicleType: prismaVehicleType,
+          licensePlate: vehiclePlate!,
+          vehicleModel: vehicleModel!,
+          vehicleColor: 'Noir',
+          status: 'OFFLINE',
+          rating: 5.0,
           totalRides: 0,
-          totalEarnings: 0,
+          earnings: 0,
+          availableBalance: 0,
+          pendingBalance: 0,
+          documentsVerified: false
         },
       });
     }
 
     // Si c'est un client, créer le profil client
-    let clientData = null;
     if (role === 'CLIENT') {
-      clientData = await db.client.create({
+      await db.client.create({
         data: {
           userId: user.id,
-          phone: phone || '',
-          address: '',
+          defaultAddress: '',
+          loyaltyPoints: 0,
+          totalRides: 0,
+          totalSpent: 0,
         },
       });
     }
 
-    // Générer un token simple (dans un vrai système, utiliser JWT)
-    const token = Buffer.from(`${user.id}:${Date.now()}`).toString('base64');
-
-    return NextResponse.json({
-      success: true,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        phone: user.phone,
-        role: user.role,
-      },
-      driver: driverData,
-      client: clientData,
-      token,
-      message: 'Compte créé avec succès',
+    // Log de sécurité
+    await db.auditLog.create({
+      data: {
+        userId: user.id,
+        action: "REGISTER",
+        resource: "Auth",
+        details: `New user registration: ${role}`,
+        ipAddress: request.headers.get('x-forwarded-for') || 'unknown',
+        userAgent: request.headers.get('user-agent') || 'unknown',
+      }
     });
 
+    return successResponse({
+      message: 'Compte créé avec succès. Veuillez vous connecter.',
+      userId: user.id
+    }, 201);
+
   } catch (error) {
-    console.error('Registration error:', error);
-    return NextResponse.json(
-      { success: false, error: 'Erreur lors de la création du compte' },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
+

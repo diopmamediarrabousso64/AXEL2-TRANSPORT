@@ -1,11 +1,28 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
 import { db } from '@/lib/db'
+import { paymentProcessSchema } from '@/lib/validations/payments'
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
+import { ApiError, handleApiError, successResponse } from '@/lib/api-error'
+import { logApiActivity } from '@/lib/logger'
 
 // POST /api/payments/process - Process payment
 export async function POST(request: NextRequest) {
   try {
+    const session = await getServerSession(authOptions)
+    if (!session) {
+      throw new ApiError('Non autorisé', 401)
+    }
+
     const body = await request.json()
-    const { rideId, paymentMethod, paymentDetails } = body
+
+    // Zod Validation
+    const result = paymentProcessSchema.safeParse(body)
+    if (!result.success) {
+      throw new ApiError('Données invalides', 400, result.error.flatten())
+    }
+
+    const { rideId, paymentMethod } = result.data
 
     const ride = await db.ride.findUnique({
       where: { id: rideId },
@@ -13,70 +30,74 @@ export async function POST(request: NextRequest) {
     })
 
     if (!ride) {
-      return NextResponse.json(
-        { error: 'Course non trouvée' },
-        { status: 404 }
-      )
+      throw new ApiError('Course non trouvée', 404)
+    }
+
+    // Security Check
+    if (session.user.role === 'CLIENT' && ride.clientId !== session.user.clientId) {
+      throw new ApiError('Action non autorisée sur cette course', 403)
     }
 
     if (ride.paymentStatus === 'COMPLETED') {
-      return NextResponse.json(
-        { error: 'Paiement déjà effectué' },
-        { status: 400 }
-      )
+      throw new ApiError('Paiement déjà effectué', 400)
     }
 
-    // Simulate payment processing (in production, integrate with Stripe/Wave/OM APIs)
-    let paymentSuccess = true
+    const amountToPay = ride.finalPrice
     let transactionId = `TXN-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
 
     // Update ride payment status
     const updatedRide = await db.ride.update({
       where: { id: rideId },
       data: {
-        paymentStatus: paymentSuccess ? 'COMPLETED' : 'FAILED',
+        paymentStatus: 'COMPLETED',
         paymentId: transactionId,
+        paymentMethod: paymentMethod,
       },
     })
 
-    if (!paymentSuccess) {
-      await db.securityAlert.create({
-        data: {
-          userId: ride.clientId,
-          type: 'PAYMENT_FAILURE',
-          severity: 'MEDIUM',
-          description: `Payment failed for ride ${rideId}`,
-          rideId: ride.id,
-        },
-      })
+    // Create Payment Record
+    await db.payment.create({
+      data: {
+        clientId: ride.clientId,
+        rideId: ride.id,
+        amount: amountToPay,
+        method: paymentMethod,
+        status: 'COMPLETED',
+        driverId: ride.driverId,
+        externalReference: transactionId,
+        greenTCommission: ride.greenTCommission,
+        driverEarnings: amountToPay - ride.greenTCommission,
+      }
+    })
 
-      return NextResponse.json(
-        { error: 'Paiement échoué' },
-        { status: 400 }
-      )
-    }
+    // Structured Logging (Phase 3)
+    logApiActivity('PAYMENT_PROCESSED', {
+      transactionId,
+      amount: amountToPay,
+      method: paymentMethod,
+      userId: session.user.id,
+      rideId: ride.id
+    })
 
+    // Audit Log (Phase 1)
     await db.auditLog.create({
       data: {
-        userId: ride.clientId,
+        userId: session.user.id,
         action: 'PAYMENT_PROCESSED',
         resource: 'Payment',
         resourceId: transactionId,
-        details: `Payment of ${ride.finalPrice / 100} FCFA processed via ${paymentMethod}`,
+        details: `Payment of ${amountToPay / 100} FCFA processed via ${paymentMethod}`,
+        ipAddress: request.headers.get('x-forwarded-for') || 'unknown',
+        userAgent: request.headers.get('user-agent') || 'unknown',
       },
     })
 
-    return NextResponse.json({
-      success: true,
+    return successResponse({
       ride: updatedRide,
       transactionId,
       message: 'Paiement traité avec succès',
     })
   } catch (error) {
-    console.error('Process payment error:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors du traitement du paiement' },
-      { status: 500 }
-    )
+    return handleApiError(error)
   }
 }
