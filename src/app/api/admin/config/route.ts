@@ -32,7 +32,7 @@ const DEFAULT_CONFIG = {
 }
 
 // GET /api/admin/config - Get system configuration
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     // Try to fetch saved configuration from database
     let config = DEFAULT_CONFIG

@@ -4,7 +4,7 @@ import { db } from '@/lib/db'
 import { getCache, setCache } from '@/lib/cache'
 
 // GET /api/admin/dashboard - Get admin dashboard data
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     // Check cache
     const cacheKey = 'admin:dashboard'
@@ -90,9 +90,9 @@ export async function GET(request: NextRequest) {
       },
       orderBy: { earnings: 'desc' },
       take: 20,
-    })
+    });
 
-    return NextResponse.json({
+    const result = {
       success: true,
       data: {
         systemHealth,
@@ -123,7 +123,7 @@ export async function GET(request: NextRequest) {
         securityAlerts,
         weather,
       },
-    });
+    };
 
     // Cache for 30 seconds (dashboard data changes frequently)
     await setCache(cacheKey, result, 30);

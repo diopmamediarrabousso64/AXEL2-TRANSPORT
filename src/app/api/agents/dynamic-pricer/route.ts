@@ -1,5 +1,4 @@
 import { logger } from '@/lib/logger';
-import { getCache, setCache } from '@/lib/cache'
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 
@@ -108,7 +107,7 @@ async function updateCompetitorPrice(zone: string, competitorPrice: number) {
   })
 }
 
-async function calculatePrice(zone: string, distance: number, duration: number, weatherSurcharge: number) {
+async function calculatePrice(_zone: string, distance: number, _duration: number, _weatherSurcharge: number) {
   // Base price calculation
   const basePricePerKm = 200 // 200 FCFA per km
   const basePrice = 500 + (distance * basePricePerKm) // 500 FCFA base + per km
