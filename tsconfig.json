@@ -43,6 +43,9 @@
   "exclude": [
     "node_modules",
     "mobile-apps",
-    "examples"
+    "examples",
+    "skills",
+    "prisma/test-suite.ts",
+    "scripts"
   ]
 }
