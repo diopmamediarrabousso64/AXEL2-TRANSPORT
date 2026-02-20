@@ -1,30 +1,43 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { redis } from '@/lib/cache'
 
 export async function GET(request: NextRequest) {
-  try {
-    // Check database connection
-    await db.$queryRaw`SELECT 1`
-
-    return NextResponse.json({
-      status: 'healthy',
-      timestamp: new Date().toISOString(),
-      version: process.env.APP_VERSION || '0.2.0',
-      environment: process.env.NODE_ENV,
-      services: {
-        database: 'connected',
-        api: 'operational'
-      }
-    }, { status: 200 })
-  } catch (error) {
-    return NextResponse.json({
-      status: 'unhealthy',
-      timestamp: new Date().toISOString(),
-      error: 'Database connection failed',
-      services: {
-        database: 'disconnected',
-        api: 'degraded'
-      }
-    }, { status: 503 })
+  const checks = {
+    database: 'unknown',
+    redis: 'unknown',
+    api: 'operational'
   }
+
+  let isHealthy = true
+
+  // Check database
+  try {
+    await db.$queryRaw`SELECT 1`
+    checks.database = 'connected'
+  } catch (error) {
+    checks.database = 'disconnected'
+    isHealthy = false
+  }
+
+  // Check Redis
+  try {
+    await redis.ping()
+    checks.redis = 'connected'
+  } catch (error) {
+    checks.redis = 'disconnected'
+    // Redis is optional, don't mark as unhealthy
+  }
+
+  const response = {
+    status: isHealthy ? 'healthy' : 'unhealthy',
+    timestamp: new Date().toISOString(),
+    version: process.env.APP_VERSION || '0.3.0',
+    environment: process.env.NODE_ENV,
+    services: checks
+  }
+
+  return NextResponse.json(response, { 
+    status: isHealthy ? 200 : 503 
+  })
 }
