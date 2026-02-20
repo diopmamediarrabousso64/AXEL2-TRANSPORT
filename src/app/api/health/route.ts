@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { redis } from '@/lib/cache'
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   const checks = {
     database: 'unknown',
     redis: 'unknown',

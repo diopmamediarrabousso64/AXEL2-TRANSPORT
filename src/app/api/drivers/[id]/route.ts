@@ -1,11 +1,10 @@
 import { logger } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { DriverStatus } from '@prisma/client'
 
 // GET /api/drivers/[id] - Get driver details
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
@@ -51,7 +50,7 @@ export async function GET(
 
 // DELETE /api/drivers/[id] - Delete/suspend driver
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {

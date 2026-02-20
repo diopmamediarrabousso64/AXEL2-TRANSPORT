@@ -5,7 +5,7 @@ export async function GET() {
         const [totalRides, totalUsers, activeDrivers] = await Promise.all([
             db.ride.count(),
             db.user.count(),
-            db.driver.count({ where: { status: 'AVAILABLE' } })
+            db.driver.count({ where: { status: 'ONLINE' } })
         ])
 
         // Simple Prometheus format

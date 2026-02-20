@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import { getCache, setCache } from '@/lib/cache'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { AlertType, AlertSeverity } from '@prisma/client'
 
@@ -135,7 +135,7 @@ async function checkRideFraud(rideId: string) {
   })
 }
 
-async function checkPaymentFraud({ paymentId, amount, userId }: any) {
+async function checkPaymentFraud({ paymentId: _paymentId, amount, userId }: any) {
   // Check for repeated failed payments
   const recentFailedPayments = await db.ride.count({
     where: {
@@ -172,7 +172,7 @@ async function checkPaymentFraud({ paymentId, amount, userId }: any) {
   })
 }
 
-async function checkPromoAbuse({ userId, promoCode, rideCount }: any) {
+async function checkPromoAbuse({ userId, promoCode, rideCount: _rideCount }: any) {
   const promo = await db.promotion.findUnique({
     where: { code: promoCode },
   })

@@ -15,7 +15,6 @@ describe('POST /api/paymaster', () => {
     })
     
     const response = await POST(request)
-    const data = await response.json()
     
     expect([200, 400]).toContain(response.status)
   })

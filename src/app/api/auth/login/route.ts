@@ -1,7 +1,7 @@
 import { logger } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { UserRole, UserStatus } from '@prisma/client'
+import { UserStatus } from '@prisma/client'
 import { compare } from 'bcryptjs'
 
 export async function POST(request: NextRequest) {

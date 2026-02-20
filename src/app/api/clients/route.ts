@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 
 // GET /api/clients - Get all clients
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
     const clients = await db.client.findMany({
       include: {

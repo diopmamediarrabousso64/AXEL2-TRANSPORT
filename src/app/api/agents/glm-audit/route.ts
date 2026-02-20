@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import { getCache, setCache } from '@/lib/cache'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { AuditCheckType } from '@prisma/client'
 
@@ -176,9 +176,9 @@ async function testAPI() {
     payments: { endpoint: '/api/payments/process', status: 'PASSING', responseTime: 200 },
     admin: { endpoint: '/api/admin/dashboard', status: 'PASSING', responseTime: 150 },
     agents: {
-      skywatch: { endpoint: '/api/agents/skywatch', status: 'PASSING' },
-      dynamicPricer: { endpoint: '/api/agents/dynamic-pricer', status: 'PASSING' },
-      sentinel: { endpoint: '/api/agents/sentinel', status: 'PASSING' },
+      skywatch: { endpoint: '/api/agents/skywatch', status: 'PASSING', responseTime: 0 },
+      dynamicPricer: { endpoint: '/api/agents/dynamic-pricer', status: 'PASSING', responseTime: 0 },
+      sentinel: { endpoint: '/api/agents/sentinel', status: 'PASSING', responseTime: 0 },
     },
   }
 

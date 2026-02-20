@@ -1,4 +1,4 @@
-import { GET, PATCH } from './route'
+import { GET } from './route'
 import { NextRequest } from 'next/server'
 
 describe('GET /api/drivers', () => {

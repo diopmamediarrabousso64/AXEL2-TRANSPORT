@@ -128,7 +128,7 @@ function analyzeClientData(client: any) {
   const rides = client.rides || []
 
   // Calculate ride frequency
-  const ridesByHour = rides.reduce((acc: any, ride: any) => {
+  const ridesByHour = rides.reduce((acc: Record<number, number>, ride: any) => {
     const hour = new Date(ride.requestedAt).getHours()
     acc[hour] = (acc[hour] || 0) + 1
     return acc
@@ -151,7 +151,7 @@ function analyzeClientData(client: any) {
   if (client.loyaltyPoints >= 5000) loyaltyTier = 'Platinum'
 
   // Determine most used payment method
-  const paymentMethods = rides.reduce((acc: any, ride: any) => {
+  const paymentMethods = rides.reduce((acc: Record<string, number>, ride: any) => {
     acc[ride.paymentMethod] = (acc[ride.paymentMethod] || 0) + 1
     return acc
   }, {})

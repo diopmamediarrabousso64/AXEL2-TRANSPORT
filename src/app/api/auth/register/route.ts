@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     // Validation Zod
     const result = registerSchema.safeParse(body);
     if (!result.success) {
-      throw new ApiError('Données invalides', 400, result.error.flatten());
+      throw new ApiError(400, 'Données invalides');
     }
 
     const { email, password, name, phone, role, vehicleType, vehiclePlate, vehicleModel } = result.data;
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (existingUser) {
-      throw new ApiError('Cet email est déjà utilisé', 409);
+      throw new ApiError(409, 'Cet email est déjà utilisé');
     }
 
     // Hasher le mot de passe
@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
     return successResponse({
       message: 'Compte créé avec succès. Veuillez vous connecter.',
       userId: user.id
-    }, 201);
+    });
 
   } catch (error) {
     return handleApiError(error);

@@ -1,13 +1,13 @@
 import { logger } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
-import swaggerJsdoc from 'swagger-jsdoc';
-import swaggerUi from 'swagger-ui-express';
-import { createElement } from 'react';
-import { renderToString } from 'react-dom/server';
+// import swaggerJsdoc from 'swagger-jsdoc';
+// import swaggerUi from 'swagger-ui-express';
+// import { createElement } from 'react';
+// import { renderToString } from 'react-dom/server';
 
 // Import the swagger configuration
-const swaggerOptions = require('../../../../swagger.config.js');
-const swaggerSpec = swaggerJsdoc(swaggerOptions);
+// const swaggerOptions = require('../../../../swagger.config.js');
+// const swaggerSpec = swaggerJsdoc(swaggerOptions);
 
 // Generate HTML for Swagger UI
 function generateSwaggerHTML() {
@@ -165,7 +165,7 @@ function generateSwaggerHTML() {
   `;
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
     const html = generateSwaggerHTML();
     
@@ -186,7 +186,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(_request: NextRequest) {
   return NextResponse.json(
     { error: 'Method not allowed' },
     { status: 405 }

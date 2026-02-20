@@ -41,6 +41,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (originalPayment.status !== 'COMPLETED') {
+      return NextResponse.json(
+        { success: false, error: 'Seuls les paiements complétés peuvent être remboursés' },
+        { status: 400 }
+      );
+    }
+
     if (originalPayment.status === 'REFUNDED') {
       return NextResponse.json(
         { success: false, error: 'Ce paiement a déjà été remboursé' },
@@ -187,7 +194,7 @@ export async function GET(request: NextRequest) {
 /**
  * Générer un ID de remboursement
  */
-function generateRefundId(paymentId: string): string {
+function generateRefundId(_paymentId: string): string {
   const timestamp = Date.now();
   const random = Math.random().toString(36).substring(2, 8).toUpperCase();
   return `REF_${timestamp}_${random}`;
