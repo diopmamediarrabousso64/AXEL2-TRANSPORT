@@ -102,13 +102,11 @@ export async function GET(request: NextRequest) {
     }
 
     // Cache for 2 minutes
-    await setCache(cacheKey, result, 120)
+    await setCache(cacheKey, result, 120);
 
-    return successResponse(result)
-      }
-    })
+    return successResponse(result);
   } catch (error) {
-    return handleApiError(error)
+    return handleApiError(error);
   }
 }
 
