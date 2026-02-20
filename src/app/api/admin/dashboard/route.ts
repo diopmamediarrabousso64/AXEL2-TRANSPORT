@@ -1,9 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { getCache, setCache } from '@/lib/cache'
 
 // GET /api/admin/dashboard - Get admin dashboard data
 export async function GET(request: NextRequest) {
   try {
+    // Check cache
+    const cacheKey = 'admin:dashboard'
+    const cached = await getCache(cacheKey)
+    if (cached) {
+      return NextResponse.json(cached)
+    }
+
     // Get system health
     const systemHealth = await db.systemHealth.findFirst({
       orderBy: { lastUpdatedAt: 'desc' },
@@ -114,7 +122,12 @@ export async function GET(request: NextRequest) {
         securityAlerts,
         weather,
       },
-    })
+    }
+
+    // Cache for 30 seconds (dashboard data changes frequently)
+    await setCache(cacheKey, result, 30)
+
+    return NextResponse.json(result)
   } catch (error) {
     logger.error('Get admin dashboard error:', error)
     return NextResponse.json(
