@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { ZodError } from 'zod'
 import type { Prisma } from '@prisma/client'
+import { logger } from './logger'
 
 // Classe pour erreurs custom
 export class ApiError extends Error {

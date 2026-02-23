@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { signOut, useSession } from 'next-auth/react'
 import { toast } from 'sonner'
+import { logger } from '@/lib/logger'
 import { User } from '@/types/axel'
 
 export function useDashboardAuth() {

@@ -4,6 +4,8 @@
  * Ce SDK facilite l'intégration avec le système Paymaster
  */
 
+import { logger } from '../logger';
+
 export interface PaymentMethod {
   id: string;
   name: string;

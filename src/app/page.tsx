@@ -85,8 +85,9 @@ function DashboardContent() {
               {...driver}
               handleLogout={handleLogout}
               handlePayout={() => toast.success('Virement demandé')}
-              handleCallClient={() => toast.info('Appel client...')}
+              handleCallClient={driver.handleCallClient}
             />
+
           </TabsContent>
 
           <TabsContent value="admin">

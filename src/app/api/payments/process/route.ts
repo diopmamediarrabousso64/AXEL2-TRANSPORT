@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
     if (!session) {
-      throw new ApiError('Non autorisé', 401)
+      throw new ApiError(401, 'Non autorisé')
     }
 
     const body = await request.json()
@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
     // Zod Validation
     const result = paymentProcessSchema.safeParse(body)
     if (!result.success) {
-      throw new ApiError('Données invalides', 400, result.error.flatten())
+      throw new ApiError(400, 'Données invalides')
     }
 
     const { rideId, paymentMethod } = result.data
@@ -30,16 +30,16 @@ export async function POST(request: NextRequest) {
     })
 
     if (!ride) {
-      throw new ApiError('Course non trouvée', 404)
+      throw new ApiError(404, 'Course non trouvée')
     }
 
     // Security Check
     if (session.user.role === 'CLIENT' && ride.clientId !== session.user.clientId) {
-      throw new ApiError('Action non autorisée sur cette course', 403)
+      throw new ApiError(403, 'Action non autorisée sur cette course')
     }
 
     if (ride.paymentStatus === 'COMPLETED') {
-      throw new ApiError('Paiement déjà effectué', 400)
+      throw new ApiError(400, 'Paiement déjà effectué')
     }
 
     const amountToPay = ride.finalPrice

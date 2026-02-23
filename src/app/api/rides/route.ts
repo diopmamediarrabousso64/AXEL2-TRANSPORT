@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (!session) {
-      throw new ApiError('Non autorisé', 401)
+      throw new ApiError(401, 'Non autorisé')
     }
 
     const { searchParams } = new URL(request.url)
@@ -51,13 +51,13 @@ export async function GET(request: NextRequest) {
 
     // RBAC: Clients can only see their rides
     if (session.user.role === 'CLIENT') {
-      if (!session.user.clientId) throw new ApiError('Profil client introuvable', 403)
+      if (!session.user.clientId) throw new ApiError(403, 'Profil client introuvable')
       where.clientId = session.user.clientId
     }
 
     // RBAC: Drivers see rides they are assigned to
     else if (session.user.role === 'DRIVER') {
-      if (!session.user.driverId) throw new ApiError('Profil chauffeur introuvable', 403)
+      if (!session.user.driverId) throw new ApiError(403, 'Profil chauffeur introuvable')
       if (status === 'REQUESTED') {
         // Allow drivers to see requested rides (to accept them)
         where.status = 'REQUESTED'
@@ -131,13 +131,13 @@ export async function POST(request: NextRequest) {
     }
 
     if (!session) {
-      throw new ApiError('Non autorisé', 401)
+      throw new ApiError(401, 'Non autorisé')
     }
 
     // Validation Zod
     const result = rideCreateSchema.safeParse(body);
     if (!result.success) {
-      throw new ApiError('Données invalides', 400, result.error.flatten())
+      throw new ApiError(400, 'Données invalides')
     }
 
     const {
@@ -155,7 +155,7 @@ export async function POST(request: NextRequest) {
 
     // Security check: ensure user is creating ride for themselves (if client)
     if (session.user.role === 'CLIENT' && session.user.clientId !== clientId) {
-      throw new ApiError('Interdit. Vous ne pouvez réserver que pour vous-même.', 403)
+      throw new ApiError(403, 'Interdit. Vous ne pouvez réserver que pour vous-même.')
     }
 
     // Get current weather for pricing

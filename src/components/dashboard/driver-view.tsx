@@ -19,6 +19,7 @@ interface DriverViewProps {
     handleAcceptRide: (id: string) => void
     updateRideStatus: (id: string, action: 'arrived' | 'start' | 'complete') => void
     handleCallClient: (id: string) => void
+    handleDeclineRide: (id: string) => void
     handleLogout: () => void
     handlePayout: () => void
 }
@@ -28,7 +29,7 @@ export function DriverView({
     boostMode, setBoostMode,
     pendingRides, currentRide,
     driverEarnings,
-    handleAcceptRide, updateRideStatus, handleCallClient, handleLogout, handlePayout
+    handleAcceptRide, updateRideStatus, handleCallClient, handleDeclineRide, handleLogout, handlePayout
 }: DriverViewProps) {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -139,9 +140,14 @@ export function DriverView({
                                                 <div className="flex items-center gap-2 text-sm"><MapPin className="h-3 w-3 text-emerald-500" /><span>{ride.pickupAddress}</span></div>
                                                 <div className="flex items-center gap-2 text-sm"><ArrowRight className="h-3 w-3 text-slate-400" /><span>{ride.dropoffAddress}</span></div>
                                             </div>
-                                            <Button className="w-full" size="sm" onClick={() => handleAcceptRide(ride.id)}>
-                                                <CheckCircle className="h-4 w-4 mr-1" /> Accepter
-                                            </Button>
+                                            <div className="grid grid-cols-2 gap-2">
+                                                <Button className="w-full" size="sm" onClick={() => handleAcceptRide(ride.id)}>
+                                                    <CheckCircle className="h-4 w-4 mr-1" /> Accepter
+                                                </Button>
+                                                <Button className="w-full" size="sm" variant="outline" onClick={() => handleDeclineRide(ride.id)}>
+                                                    Refuser
+                                                </Button>
+                                            </div>
                                         </div>
                                     ))}
                                 </div>

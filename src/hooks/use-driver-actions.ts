@@ -1,6 +1,8 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { toast } from 'sonner'
+import { logger } from '@/lib/logger'
 import { Ride, User, DriverEarnings } from '@/types/axel'
+
 
 export function useDriverActions(user: User | null) {
     const [driverOnline, setDriverOnline] = useState(true)
@@ -29,6 +31,16 @@ export function useDriverActions(user: User | null) {
             logger.error(error)
         }
     }, [user?.driverId])
+
+    // Polling automatique pour les nouvelles courses
+    useEffect(() => {
+        if (!driverOnline) return
+
+        fetchPendingRides()
+        const interval = setInterval(fetchPendingRides, 5000)
+
+        return () => clearInterval(interval)
+    }, [driverOnline, fetchPendingRides])
 
     const handleAcceptRide = async (rideId: string) => {
         if (!user?.driverId) return
@@ -71,11 +83,27 @@ export function useDriverActions(user: User | null) {
         }
     }
 
+    const handleCallClient = (rideId: string) => {
+        const ride = currentRide?.id === rideId ? currentRide : pendingRides.find(r => r.id === rideId)
+        const phone = ride?.client?.user?.phone
+        if (phone) {
+            toast.info(`Appel du client: ${phone}`)
+            window.location.href = `tel:${phone}`
+        } else {
+            toast.error('Numéro de téléphone du client non disponible')
+        }
+    }
+
+    const handleDeclineRide = (rideId: string) => {
+        setPendingRides(prev => prev.filter(r => r.id !== rideId))
+        toast.info('Course refusée localement')
+    }
+
     return {
         driverOnline, setDriverOnline,
         boostMode, setBoostMode,
         pendingRides, currentRide, setCurrentRide,
         driverEarnings, fetchPendingRides, refreshDriverEarnings,
-        handleAcceptRide, updateRideStatus
+        handleAcceptRide, updateRideStatus, handleCallClient, handleDeclineRide
     }
 }

@@ -4,6 +4,7 @@ import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { db } from "@/lib/db";
 import { compare, hash } from "bcryptjs";
 import { UserStatus } from "@prisma/client";
+import { logger } from "./logger";
 
 export const authOptions: NextAuthOptions = {
     adapter: PrismaAdapter(db),
@@ -11,9 +12,10 @@ export const authOptions: NextAuthOptions = {
         strategy: "jwt",
     },
     pages: {
-        signIn: "/auth/login",
+        signIn: "/login",
         error: "/auth/error",
     },
+
     providers: [
         CredentialsProvider({
             name: "Credentials",
