@@ -1,0 +1,36 @@
+config:
+  target: "http://localhost:3000"
+  phases:
+    - duration: 60
+      arrivalRate: 5
+      rampTo: 20
+      name: Warm up phase
+    - duration: 120
+      arrivalRate: 20
+      rampTo: 100
+      name: Ramp up load
+    - duration: 60
+      arrivalRate: 100
+      name: Sustained load
+  defaults:
+    headers:
+      x-test-bypass: "true"
+
+scenarios:
+  - name: "Browse rides and create one"
+    flow:
+      - get:
+          url: "/api/rides"
+      - post:
+          url: "/api/rides"
+          json:
+            clientId: "test-client-id"
+            pickupLat: 14.7167
+            pickupLng: -17.4677
+            pickupAddress: "Plateau, Dakar"
+            dropoffLat: 14.7267
+            dropoffLng: -17.4777
+            dropoffAddress: "Medina, Dakar"
+            type: "VTC_AXEL"
+            paymentMethod: "WAVE"
+            estimatedDuration: 15

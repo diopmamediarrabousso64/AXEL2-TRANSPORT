@@ -1,0 +1,124 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - img [ref=e8]
+          - generic [ref=e12]:
+            - heading "AXEL" [level=1] [ref=e13]
+            - paragraph [ref=e14]: Client Test (CLIENT)
+        - generic [ref=e15]:
+          - generic [ref=e16]:
+            - img
+            - text: LIVE
+          - button "Déconnexion" [ref=e17]:
+            - img
+            - text: Déconnexion
+    - generic [ref=e18]:
+      - tablist [ref=e19]:
+        - tab "Client" [selected] [ref=e20]:
+          - img
+          - text: Client
+        - tab "Chauffeur" [ref=e21]:
+          - img
+          - text: Chauffeur
+        - tab "Admin" [ref=e22]:
+          - img
+          - text: Admin
+      - tabpanel "Client" [ref=e23]:
+        - generic [ref=e24]:
+          - generic [ref=e25]:
+            - generic [ref=e26]:
+              - generic [ref=e28]:
+                - generic [ref=e29]:
+                  - generic [ref=e30]: Course en Cours
+                  - generic [ref=e31]: Dakar Plateau → Mermoz, Dakar
+                - generic [ref=e32]: RECHERCHE...
+              - generic [ref=e33]:
+                - generic [ref=e34]:
+                  - generic [ref=e35]:
+                    - paragraph [ref=e36]: Chauffeur AXEL
+                    - generic [ref=e37]:
+                      - img [ref=e38]
+                      - generic [ref=e40]: 4.8 (150 courses)
+                  - generic [ref=e41]:
+                    - button [disabled]:
+                      - img
+                    - button [ref=e42]:
+                      - img
+                - generic [ref=e43]:
+                  - generic [ref=e44]:
+                    - generic [ref=e45]: Arrivée estimée
+                    - generic [ref=e46]: 8 min
+                  - progressbar [ref=e47]
+                - generic [ref=e49]:
+                  - button "Annuler" [ref=e50]
+                  - button "Partager le trajet" [ref=e51]
+            - generic [ref=e55]:
+              - generic [ref=e77]: Dakar Plateau
+              - generic [ref=e78]: Sacré-Cœur
+              - generic [ref=e79]: Mermoz
+              - generic [ref=e80]: Almadies
+              - generic [ref=e81]: Yoff
+              - img [ref=e84] [cursor=pointer]
+              - img [ref=e90] [cursor=pointer]
+              - img [ref=e96] [cursor=pointer]
+              - img [ref=e102] [cursor=pointer]
+              - img [ref=e109] [cursor=pointer]
+              - img [ref=e115] [cursor=pointer]
+              - generic [ref=e119]:
+                - generic [ref=e120]:
+                  - img [ref=e121]
+                  - generic [ref=e123]: Trafic en direct
+                  - img [ref=e124] [cursor=pointer]
+                - generic [ref=e131]: MOYEN
+              - generic [ref=e133]:
+                - generic [ref=e136]: VTC AXEL
+                - generic [ref=e139]: Taxi Jaune
+                - generic [ref=e142]: En course
+              - img [ref=e144]
+            - generic [ref=e147]:
+              - generic [ref=e148]:
+                - generic [ref=e149]: Moyens de Paiement
+                - generic [ref=e150]: Sélectionnez votre mode de paiement préféré
+              - generic [ref=e151]:
+                - generic [ref=e152]:
+                  - generic [ref=e153] [cursor=pointer]:
+                    - generic [ref=e154]:
+                      - generic [ref=e155]: 🌊
+                      - paragraph [ref=e157]: Wave
+                    - generic [ref=e158]: Sélectionné
+                  - generic [ref=e160] [cursor=pointer]:
+                    - generic [ref=e161]: 🟠
+                    - paragraph [ref=e163]: Orange Money
+                  - generic [ref=e165] [cursor=pointer]:
+                    - generic [ref=e166]: 💳
+                    - paragraph [ref=e168]: Visa
+                  - generic [ref=e170] [cursor=pointer]:
+                    - generic [ref=e171]: 💳
+                    - paragraph [ref=e173]: Mastercard
+                  - generic [ref=e175] [cursor=pointer]:
+                    - generic [ref=e176]: 💵
+                    - paragraph [ref=e178]: Espèces
+                - button "+ Ajouter une carte" [ref=e179]
+          - generic [ref=e181]:
+            - generic [ref=e183]: Historique
+            - generic [ref=e189]:
+              - generic [ref=e190]:
+                - paragraph [ref=e191]: Hier
+                - paragraph [ref=e192]: 200 FCFA
+              - generic [ref=e193]:
+                - img [ref=e194]
+                - generic [ref=e197]: Sacré-Cœur
+              - generic [ref=e198]:
+                - img [ref=e199]
+                - generic [ref=e201]: Mermoz
+  - region "Notifications (F8)":
+    - list
+  - button "Open Next.js Dev Tools" [ref=e207] [cursor=pointer]:
+    - img [ref=e208]
+  - alert [ref=e211]
+```

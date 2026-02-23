@@ -1,0 +1,608 @@
+// AXEL - GREEN T SARL Mobility Platform
+// Complete Database Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ================== USERS & AUTH ==================
+
+enum UserRole {
+  ADMIN
+  CLIENT
+  DRIVER
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING_VERIFICATION
+  BLOCKED
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         UserRole   @default(CLIENT)
+  status       UserStatus @default(ACTIVE)
+  avatar       String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  // Relations
+  driver    Driver?
+  client    Client?
+  auditLogs AuditLog[]
+  alerts    SecurityAlert[]
+
+  @@index([email])
+  @@index([role])
+  @@index([status])
+}
+
+// ================== CLIENTS ==================
+
+model Client {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Payment Methods
+  stripeCustomerId String? @unique
+  wavePhoneNumber  String?
+  orangeMoneyPhone String?
+
+  // Location
+  defaultLat     Float?
+  defaultLng     Float?
+  defaultAddress String?
+
+  // Loyalty
+  loyaltyPoints Int @default(0)
+  totalRides    Int @default(0)
+  totalSpent    Int @default(0) // in FCFA cents
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  rides         Ride[]
+  rideHistory   RideHistory[]
+  payments      Payment[]
+  notifications Notification[]
+
+  @@index([userId])
+}
+
+// ================== DRIVERS ==================
+
+enum DriverStatus {
+  OFFLINE
+  ONLINE
+  ON_RIDE
+  BREAK
+}
+
+enum VehicleType {
+  VTC_AXEL
+  TAXI_JAUNE
+}
+
+model Driver {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Vehicle Info
+  vehicleType  VehicleType @default(VTC_AXEL)
+  licensePlate String      @unique
+  vehicleModel String
+  vehicleColor String
+
+  // Status
+  status             DriverStatus @default(OFFLINE)
+  currentLat         Float?
+  currentLng         Float?
+  lastLocationUpdate DateTime?
+
+  // Earnings
+  earnings         Float @default(0) // in FCFA
+  availableBalance Float @default(0) // in FCFA
+  pendingBalance   Float @default(0) // in FCFA
+
+  // Payout Info
+  wavePhoneNumber   String?
+  bankAccountNumber String?
+
+  // Verification
+  documentsVerified Boolean @default(false)
+  rating            Float   @default(5.0)
+  totalRides        Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  rides           Ride[]
+  earningsRecords EarningsRecord[]
+  payments        Payment[]
+  locationHistory LocationHistory[]
+  payouts         Payout[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([currentLat, currentLng])
+}
+
+// ================== RIDES ==================
+
+enum RideStatus {
+  REQUESTED
+  ACCEPTED
+  DRIVER_ARRIVED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum RideType {
+  VTC_AXEL
+  TAXI_JAUNE
+  INTERMODAL
+}
+
+enum PaymentMethod {
+  WAVE
+  ORANGE_MONEY
+  MASTERCARD
+  VISA
+  CASH
+}
+
+model Ride {
+  id       String  @id @default(cuid())
+  clientId String
+  driverId String?
+
+  client Client  @relation(fields: [clientId], references: [id])
+  driver Driver? @relation(fields: [driverId], references: [id])
+
+  // Ride Details
+  type   RideType   @default(VTC_AXEL)
+  status RideStatus @default(REQUESTED)
+
+  // Locations
+  pickupLat      Float
+  pickupLng      Float
+  pickupAddress  String
+  dropoffLat     Float
+  dropoffLng     Float
+  dropoffAddress String
+
+  // Intermodal
+  trainStation     String?
+  busStop          String?
+  trainArrivalTime DateTime?
+
+  // Pricing
+  basePrice        Int // in FCFA cents
+  weatherSurcharge Int @default(0) // in FCFA cents
+  finalPrice       Int // in FCFA cents
+
+  // Commission
+  greenTCommission Int // in FCFA cents (12% for VTC, 8% for Taxi)
+  stripeFee        Int @default(0) // in FCFA cents
+
+  // Payment
+  paymentMethod PaymentMethod @default(WAVE)
+  paymentStatus String        @default("PENDING")
+  paymentId     String?
+
+  // Weather Info
+  weatherCondition String?
+  weatherImpact    Boolean @default(false)
+
+  // Timing
+  requestedAt DateTime  @default(now())
+  acceptedAt  DateTime?
+  arrivedAt   DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
+
+  // ETA
+  estimatedDuration Int? // in seconds
+  estimatedPrice    Int? // in FCFA cents
+  actualDuration    Int? // in seconds
+
+  // Feedback
+  clientRating  Int?
+  driverRating  Int?
+  clientComment String?
+  driverComment String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  locationUpdates LocationUpdate[]
+
+  @@index([clientId])
+  @@index([driverId])
+  @@index([status])
+  @@index([type])
+  @@index([requestedAt])
+  @@index([paymentStatus])
+  @@index([createdAt])
+  @@index([completedAt])
+}
+
+model RideHistory {
+  id       String @id @default(cuid())
+  clientId String
+  rideId   String @unique
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  rideType       String
+  pickupAddress  String
+  dropoffAddress String
+  price          Int // in FCFA cents
+  paymentMethod  String
+  status         String
+  completedAt    DateTime
+
+  createdAt DateTime @default(now())
+
+  @@index([clientId])
+  @@index([completedAt])
+}
+
+// ================== REAL-TIME TRACKING ==================
+
+model LocationHistory {
+  id       String @id @default(cuid())
+  driverId String
+  driver   Driver @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  latitude  Float
+  longitude Float
+  heading   Float?
+  speed     Float?
+  accuracy  Float?
+
+  timestamp DateTime @default(now())
+
+  @@index([driverId])
+  @@index([timestamp])
+}
+
+model LocationUpdate {
+  id     String @id @default(cuid())
+  rideId String
+  ride   Ride   @relation(fields: [rideId], references: [id], onDelete: Cascade)
+
+  latitude  Float
+  longitude Float
+  heading   Float?
+  speed     Float?
+
+  timestamp DateTime @default(now())
+
+  @@index([rideId])
+  @@index([timestamp])
+}
+
+// ================== PAYMENTS & EARNINGS ==================
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+model Payment {
+  id       String  @id @default(cuid())
+  rideId   String?
+  clientId String
+  driverId String?
+
+  client Client  @relation(fields: [clientId], references: [id])
+  driver Driver? @relation(fields: [driverId], references: [id])
+
+  // Payment Details
+  method            PaymentMethod
+  status            PaymentStatus @default(PENDING)
+  amount            Int // in FCFA cents
+  currency          String        @default("XOF")
+  externalReference String? // Wave/Orange Money/Stripe transaction ID
+  provider          String? // Wave, Orange Money, Stripe, etc.
+
+  // Fees & Commissions
+  waveFee          Int @default(0) // Wave fee in cents
+  orangeFee        Int @default(0) // Orange Money fee in cents
+  stripeFee        Int @default(0) // Stripe/Card fee in cents
+  greenTCommission Int @default(0) // Green T commission in cents
+  driverEarnings   Int @default(0) // Driver earnings in cents
+
+  // Refund Info
+  refundId     String?
+  refundAmount Int?
+  refundReason String?
+  refundedAt   DateTime?
+
+  // Metadata
+  metadata      String? // JSON with additional payment details
+  failureReason String?
+  failureCode   String?
+
+  // Timing
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+  failedAt    DateTime?
+
+  @@index([rideId])
+  @@index([clientId])
+  @@index([driverId])
+  @@index([status])
+  @@index([provider])
+  @@index([createdAt])
+}
+
+model Payout {
+  id       String @id @default(cuid())
+  driverId String
+  driver   Driver @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  amount Float // in FCFA
+  method String // WAVE, BANK
+  status String // PENDING, PROCESSING, COMPLETED, FAILED
+
+  reference   String?
+  processedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([driverId])
+  @@index([status])
+}
+
+model EarningsRecord {
+  id       String @id @default(cuid())
+  driverId String
+  driver   Driver @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  rideId      String?
+  amount      Float // in FCFA
+  commission  Float // in FCFA (Green T commission)
+  netEarnings Float // in FCFA
+
+  createdAt DateTime @default(now())
+
+  @@index([driverId])
+  @@index([createdAt])
+}
+
+// ================== WEATHER & PRICING ==================
+
+model WeatherData {
+  id       String @id @default(cuid())
+  location String // "dakar", "thies", etc.
+
+  condition   String // rain, clear, cloudy, etc.
+  temperature Float // Celsius
+  humidity    Float?
+  windSpeed   Float?
+
+  priceImpact Boolean @default(false)
+  surcharge   Int     @default(0) // percentage
+
+  recordedAt DateTime @default(now())
+
+  @@index([location])
+  @@index([recordedAt])
+}
+
+model PricingHistory {
+  id   String @id @default(cuid())
+  zone String
+
+  basePrice       Int // in FCFA cents per km
+  competitorPrice Int? // Yango price
+  currentPrice    Int // in FCFA cents per km
+
+  weatherModifier Float @default(1.0)
+  demandModifier  Float @default(1.0)
+
+  recordedAt DateTime @default(now())
+
+  @@index([zone])
+  @@index([recordedAt])
+}
+
+// ================== DEMAND ZONES ==================
+
+model DemandZone {
+  id String @id @default(cuid())
+
+  name      String
+  centerLat Float
+  centerLng Float
+  radius    Float // in meters
+
+  demandLevel     String // LOW, MEDIUM, HIGH, CRITICAL
+  activeDrivers   Int    @default(0)
+  pendingRequests Int    @default(0)
+
+  lastUpdated DateTime @default(now())
+
+  @@index([name])
+  @@index([demandLevel])
+}
+
+// ================== SECURITY & AUDIT ==================
+
+enum AlertType {
+  FAKE_RIDE
+  PAYMENT_FAILURE
+  PROMO_ABUSE
+  SUSPICIOUS_ACTIVITY
+  ACCOUNT_TAKEOVER
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model SecurityAlert {
+  id     String  @id @default(cuid())
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
+
+  type        AlertType
+  severity    AlertSeverity
+  description String
+
+  rideId      String?
+  actionTaken String?
+  resolvedAt  DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([type])
+  @@index([severity])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  action     String
+  resource   String
+  resourceId String?
+  details    String?
+
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+// ================== NOTIFICATIONS & PROMOTIONS ==================
+
+model Notification {
+  id       String @id @default(cuid())
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  type    String // PROMO, RIDE_UPDATE, SYSTEM
+  title   String
+  message String
+  data    String? // JSON
+
+  read   Boolean  @default(false)
+  sentAt DateTime @default(now())
+
+  @@index([clientId])
+  @@index([read])
+}
+
+model Promotion {
+  id String @id @default(cuid())
+
+  code        String @unique
+  description String
+
+  discountType  String // PERCENTAGE, FIXED
+  discountValue Int // in cents or percentage
+
+  maxUses     Int?
+  currentUses Int  @default(0)
+
+  validFrom DateTime
+  validTo   DateTime
+
+  targetClientType String? // ALL, NEW, ACTIVE
+  targetZone       String?
+
+  active Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([code])
+  @@index([active])
+}
+
+// ================== GLM-AUDIT ==================
+
+enum AuditCheckType {
+  UI_TEST
+  API_TEST
+  PRICE_CONSISTENCY
+  PAYMENT_VERIFICATION
+  DATABASE_INTEGRITY
+  SECURITY_CHECK
+}
+
+model GLMAuditReport {
+  id String @id @default(cuid())
+
+  checkType    AuditCheckType
+  resourceName String?
+  resourceId   String?
+
+  passed  Boolean
+  score   Float? // 0-100
+  details String? // JSON with detailed results
+
+  issues          String? // JSON array of issues
+  recommendations String? // JSON array of recommendations
+
+  createdAt DateTime @default(now())
+
+  @@index([checkType])
+  @@index([passed])
+  @@index([createdAt])
+}
+
+model SystemHealth {
+  id String @id @default(cuid())
+
+  overallScore   Float // 0-100
+  apiHealth      Float // 0-100
+  databaseHealth Float // 0-100
+  mobileHealth   Float // 0-100
+  securityHealth Float // 0-100
+
+  activeDrivers   Int @default(0)
+  activeRides     Int @default(0)
+  pendingPayments Int @default(0)
+
+  lastUpdatedAt DateTime @default(now())
+
+  @@index([lastUpdatedAt])
+}
