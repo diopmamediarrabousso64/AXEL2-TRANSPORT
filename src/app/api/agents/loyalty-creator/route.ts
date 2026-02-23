@@ -1,5 +1,7 @@
+import { logger } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { getCache, setCache } from '@/lib/cache'
 
 /**
  * Loyalty Creator Agent - Customer Retention & Promotions
@@ -17,7 +19,14 @@ export async function POST(request: NextRequest) {
     const { action, clientId } = body
 
     if (action === 'analyze') {
-      return await analyzeClient(clientId)
+      // Check cache for analysis
+      const cacheKey = `loyalty:analyze:${clientId}`
+      const cached = await getCache(cacheKey)
+      if (cached) return NextResponse.json(cached)
+      
+      const result = await analyzeClient(clientId)
+      await setCache(cacheKey, result, 300) // 5 min
+      return result
     } else if (action === 'send-promo') {
       const { promoCode, message } = body
       return await sendPromo(clientId, promoCode, message)
@@ -33,7 +42,7 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     )
   } catch (error) {
-    console.error('Loyalty Creator Agent error:', error)
+    logger.error('Loyalty Creator Agent error:', error)
     return NextResponse.json(
       { error: 'Erreur Loyalty Creator Agent' },
       { status: 500 }
@@ -75,7 +84,7 @@ export async function GET(request: NextRequest) {
       status: 'ACTIVE',
     })
   } catch (error) {
-    console.error('Get loyalty data error:', error)
+    logger.error('Get loyalty data error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération des données de fidélité' },
       { status: 500 }
@@ -119,7 +128,7 @@ function analyzeClientData(client: any) {
   const rides = client.rides || []
 
   // Calculate ride frequency
-  const ridesByHour = rides.reduce((acc: any, ride: any) => {
+  const ridesByHour = rides.reduce((acc: Record<number, number>, ride: any) => {
     const hour = new Date(ride.requestedAt).getHours()
     acc[hour] = (acc[hour] || 0) + 1
     return acc
@@ -142,7 +151,7 @@ function analyzeClientData(client: any) {
   if (client.loyaltyPoints >= 5000) loyaltyTier = 'Platinum'
 
   // Determine most used payment method
-  const paymentMethods = rides.reduce((acc: any, ride: any) => {
+  const paymentMethods = rides.reduce((acc: Record<string, number>, ride: any) => {
     acc[ride.paymentMethod] = (acc[ride.paymentMethod] || 0) + 1
     return acc
   }, {})
@@ -207,7 +216,7 @@ async function sendPromo(clientId: string, promoCode: string, message: string) {
   })
 
   // In production, trigger SMS/Push notification
-  console.log(`[Loyalty Creator] Sending promo to ${clientId}: ${promoCode} - ${message}`)
+  logger.info(`[Loyalty Creator] Sending promo to ${clientId}: ${promoCode} - ${message}`)
 
   return NextResponse.json({
     success: true,

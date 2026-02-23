@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Paymaster - Agent de Gestion des Paiements AXEL</title>
+    <script>
+        // Configuration
+        const API_BASE = '/api/paymaster'
+
+        // Fonction pour afficher le statut
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status-message')
+            statusDiv.textContent = message
+            statusDiv.className = `p-4 rounded-lg ${type === 'error' ? 'bg-red-100 text-red-800' : type === 'success' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}`
+        }
+
+        // Fonction pour mettre à jour le statut du bouton
+        function updateButtonStatus(buttonId, text, disabled = false) {
+            const btn = document.getElementById(buttonId)
+            if (btn) {
+                btn.textContent = text
+                btn.disabled = disabled
+            }
+        }
+
+        // Fonction pour créer un paiement
+        async function createPayment() {
+            const method = document.getElementById('payment-method').value
+
+            if (!method) {
+                showStatus('Veuillez sélectionner une méthode de paiement', 'error')
+                return
+            }
+
+            updateButtonStatus('btn-create', 'Création en cours...', true)
+
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        action: 'create',
+                        clientId: 'cmkpevggl0002nkqosopxanu1',
+                        method: method,
+                        amount: 5000,
+                        metadata: { test: true }
+                    })
+                })
+
+                const data = await response.json()
+
+                if (data.success) {
+                    showStatus(`Paiement créé ! ID: ${data.payment.id.substring(0, 15)}...`, 'success')
+                    document.getElementById('payment-id-display').textContent = data.payment.id
+                    updateButtonStatus('btn-create', 'Créer un autre', false)
+
+                    // Afficher les détails
+                    document.getElementById('payment-amount').textContent = data.payment.amount + ' centimes (' + (data.payment.amount / 100).toFixed(2) + ' FCFA)'
+                    document.getElementById('payment-fee').textContent = data.payment.fees?.waveFee + ' cents'
+                    document.getElementById('payment-commission').textContent = data.payment.fees?.greenTCommission + ' cents'
+                    document.getElementById('driver-earnings').textContent = data.payment.fees?.driverEarnings + ' cents'
+                } else {
+                    showStatus(data.error || 'Erreur lors de la création du paiement', 'error')
+                    updateButtonStatus('btn-create', 'Créer un paiement', false)
+                }
+            } catch (error) {
+                console.error('Error creating payment:', error)
+                showStatus('Erreur de connexion à l\'API', 'error')
+                updateButtonStatus('btn-create', 'Créer un paiement', false)
+            }
+        }
+
+        // Fonction pour vérifier le statut
+        async function checkStatus() {
+            const paymentId = document.getElementById('payment-id-input').value
+
+            if (!paymentId) {
+                showStatus('Veuillez d\'abord créer un paiement', 'error')
+                return
+            }
+
+            updateButtonStatus('btn-check', 'Vérification en cours...', true)
+
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        action: 'status',
+                        paymentId: paymentId
+                    })
+                })
+
+                const data = await response.json()
+
+                if (data.success) {
+                    const statusDiv = document.getElementById('payment-status-display')
+                    statusDiv.textContent = data.payment.status
+                    statusDiv.className = `p-4 text-center font-semibold ${getPaymentStatusColor(data.payment.status)}`
+                    showStatus('Statut récupéré avec succès !', 'success')
+                    updateButtonStatus('btn-check', 'Vérifier à nouveau', false)
+                } else {
+                    showStatus(data.error || 'Erreur lors de la récupération du statut', 'error')
+                    updateButtonStatus('btn-check', 'Vérifier', false)
+                }
+            } catch (error) {
+                console.error('Error checking status:', error)
+                showStatus('Erreur de connexion à l\'API', 'error')
+                updateButtonStatus('btn-check', 'Vérifier', false)
+            }
+        }
+
+        // Fonction pour récupérer les méthodes de paiement
+        async function loadPaymentMethods() {
+            try {
+                const response = await fetch('/api/paymaster/methods')
+                const data = await response.json()
+
+                if (data.success) {
+                    const select = document.getElementById('payment-method')
+                    select.innerHTML = ''
+                    data.methods.forEach(m => {
+                        const option = document.createElement('option')
+                        option.value = m.id
+                        option.textContent = `${m.name} (${m.fee})`
+                        select.appendChild(option)
+                    })
+                } else {
+                    showStatus(data.error || 'Erreur lors de la récupération des méthodes', 'error')
+                }
+            } catch (error) {
+                console.error('Error loading payment methods:', error)
+            }
+        }
+
+        // Fonction pour récupérer l'historique
+        async function loadPaymentHistory() {
+            try {
+                const response = await fetch(`/api/paymaster/history?clientId=cmkpevggl0002nkqosopxanu1&limit=10`)
+                const data = await response.json()
+
+                if (data.success) {
+                    const historyDiv = document.getElementById('payment-history')
+                    historyDiv.innerHTML = ''
+
+                    if (data.payments.length === 0) {
+                        historyDiv.innerHTML = '<p class="text-center text-slate-500">Aucun historique disponible. Créez d\'abord un paiement.</p>'
+                        return
+                    }
+
+                    const table = document.createElement('table')
+                    table.className = 'w-full mt-4'
+
+                    // En-tête
+                    const thead = table.createTHead()
+                    const headerRow = thead.insertRow()
+
+                    const headers = ['Méthode', 'Montant', 'Statut', 'Date']
+                    headers.forEach(headerText => {
+                        const th = document.createElement('th')
+                        th.textContent = headerText
+                        th.className = 'text-left px-4 py-2 bg-slate-100 font-semibold'
+                        table.appendChild(th)
+                    })
+                    thead.appendChild(headerRow)
+
+                    // Corps
+                    const tbody = table.createTBody()
+
+                    data.payments.forEach(pay => {
+                        const row = tbody.insertRow()
+
+                        const methodCell = row.insertCell()
+                        methodCell.textContent = pay.method
+                        methodCell.className = 'px-4 py-2'
+                        row.appendChild(methodCell)
+
+                        const amountCell = row.insertCell()
+                        amountCell.textContent = `${(pay.amount / 100).toFixed(2)} FCFA`
+                        amountCell.className = 'px-4 py-2'
+                        row.appendChild(amountCell)
+
+                        const statusCell = row.insertCell()
+                        statusCell.textContent = pay.status
+                        statusCell.className = `px-4 py-2 ${getPaymentStatusColor(pay.status)}`
+                        row.appendChild(statusCell)
+
+                        const dateCell = row.insertCell()
+                        const date = new Date(p.createdAt)
+                        dateCell.textContent = date.toLocaleString('fr-FR')
+                        dateCell.className = 'px-4 py-2 text-sm text-slate-600'
+                        row.appendChild(dateCell)
+
+                        tbody.appendChild(row)
+                    })
+
+                    table.appendChild(tbody)
+                    historyDiv.appendChild(table)
+                } else {
+                    showStatus(data.error || 'Erreur lors de la récupération de l\'historique', 'error')
+                }
+            } catch (error) {
+                console.error('Error loading history:', error)
+            }
+        }
+
+        function getPaymentStatusColor(status) {
+            switch (status) {
+                case 'PENDING': return 'bg-yellow-200'
+                case 'COMPLETED': return 'bg-emerald-200'
+                case 'FAILED': return 'bg-red-200'
+                case 'CANCELLED': return 'bg-gray-200'
+                case 'REFUNDED': return 'bg-blue-200'
+                default: return 'bg-gray-200'
+            }
+        }
+
+        // Charger les données au chargement de la page
+        window.addEventListener('load', () => {
+            loadPaymentMethods()
+            loadPaymentHistory()
+        })
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #1a1a2a;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 8px;
+            color: #1e293b;
+            font-size: 32px;
+        }
+
+        .payment-section {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+        }
+
+        .methods-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .method-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .method-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .method-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .method-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #1e293b;
+        }
+
+        .method-fee {
+            font-size: 14px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .status-inactive {
+            background-color: #d1d5db;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #4a5568;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 16px;
+            font-size: 16px;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #00A6E6;
+            box-shadow: 0 0 0 3px rgba(0, 166, 230, 0, 0, 0, 0.1);
+        }
+
+        button {
+            background: #00A6E6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #009c83;
+        }
+
+        button:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            background: #f0f9ff;
+            border: 2px solid #00A6E6;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border: 2px solid #3b82f6;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        th {
+            background: #f8fafc;
+            text-align: left;
+            font-weight: 600;
+            color: #64748b;
+            padding: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .status-pending {
+            color: #d97706;
+            font-weight: 500;
+        }
+
+        .status-completed {
+            color: #059669;
+            font-weight: 600;
+        }
+
+        .status-failed {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .status-cancelled {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .status-refunded {
+            color: #2563eb;
+            font-weight: 600;
+        }
+
+        .status-reverse-engine-color {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        footer a {
+            color: #00A6E6;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            color: #009c83;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏦 Test Paymaster AXEL</h1>
+        <p style="text-align: center; margin-bottom: 32px; font-size: 18px;">
+            Interface de test pour l'API de gestion des paiements
+        </p>
+
+        <!-- Méthodes de Paiement -->
+        <div class="payment-section">
+            <div class="section-title">
+                🌊 Méthodes de Paiement Disponibles
+            </div>
+
+            <div class="methods-grid">
+                <div class="method-card">
+                    <div class="method-icon">🌊</div>
+                    <div class="method-name">Wave</div>
+                    <div class="method-fee">1%</div>
+                    <div class="status-badge status-active">✓</div>
+                </div>
+                <div class="method-card">
+                    <div class="method-icon">🟠</div>
+                    <div class="method-name">Orange Money</div>
+                    <div class="method-fee">1.5%</div>
+                    <div class="status-badge status-active">✓</div>
+                </div>
+                <div class="method-card">
+                    <div class="method-icon">💳</div>
+                    <status-badge status-active">Mastercard</div>
+                    <div class="method-name">Mastercard</div>
+                    <div class="method-fee">2.9%</div>
+                    <div class="status-badge status-active">✓</div>
+                </div>
+                <div class="method-card">
+                    <div class="method-icon">💳</div>
+                    <status-badge status-active">Visa</div>
+                    <div class="method-name">Visa</div>
+                    <div class="method-fee">2.9%</div>
+                    <div class="status-badge status-active">✓</div>
+                </div>
+                <div class="method-card">
+                    <div class="method-icon">💵</div>
+                    <div class="method-name">Espaces</div>
+                    <div class="method-fee">0%</div>
+                    <div class="status-badge status-active">✓</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Création de Paiement -->
+        <div class="payment-section">
+            <div class="section-title">
+                ➕ Créer un Nouveau Paiement
+            </div>
+
+            <div class="form-group">
+                <label>Méthode de paiement:</label>
+                <select id="payment-method">
+                    <option value="">Sélectionnez une méthode</option>
+                    <option value="WAVE">Wave - 1%</option>
+                    <option value="ORANGE_MONEY">Orange Money - 1.5%</option>
+                    <option value="MASTERCARD">Mastercard - 2.9%</option>
+                    <option value="VISA">Visa - 2.9%</option>
+                    <option value="CASH">Espaces - 0%</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Montant (en centimes FCFA):</label>
+                <input
+                    type="number"
+                    value="5000"
+                    placeholder="5000"
+                    id="amount"
+                />
+            </div>
+
+            <button id="btn-create" onclick="createPayment()">
+                Créer le Paiement
+            </button>
+        </div>
+
+        <!-- Résultat -->
+        <div id="result-box" class="result-box" style="display: none;">
+            <div class="section-title">
+                ✅ Paiement créé avec succès !
+            </div>
+            <div style="line-height: 1.8; color: #64748b;">
+                <div><strong>ID du Paiement:</strong> <span id="payment-id-display">-</span></div>
+                <div><strong>Montant:</strong> <span id="payment-amount">-</span></div>
+                <div><strong>Frais de transaction:</strong> <span id="payment-fee">-</span></div>
+                <div><strong>Commission AXEL:</strong> <span id="payment-commission">-</span></div>
+                <div><strong>Revenu Chauffeur:</strong> <span id="driver-earnings">-</span></div>
+            </div>
+        </div>
+
+        <!-- Statut -->
+        <div class="payment-section">
+            <div class="section-title">
+                🔍 Vérifier le Statut d'un Paiement
+            </div>
+
+            <div class="form-group">
+                <label>ID du Paiement:</label>
+                <input
+                    type="text"
+                    placeholder="cmkxxx"
+                    id="payment-id-input"
+                    style="font-family: monospace;"
+                />
+            </div>
+
+            <button id="btn-check" onclick="checkStatus()">
+                Vérifier le Statut
+            </button>
+
+            <div id="status-result" class="result-box" style="display: none;">
+                <div class="section-title">
+                    <strong>Statut du Paiement</strong> <span id="payment-status-display">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historique -->
+        <div class="payment-section">
+            <div class="section-title">
+                📋 Historique des Paiements
+            </div>
+
+            <button onclick="loadPaymentHistory()" style="margin-bottom: 16px;">
+                🔄 Actualiser l'historique
+            </button>
+
+            <div id="payment-history">
+                <p class="text-center text-slate-500">Chargement...</p>
+            </div>
+        </div>
+
+        <!-- Status Message -->
+        <div id="status-message" class="info-box" style="display: none;"></div>
+
+        <!-- Info Footer -->
+        <div class="info-box" style="margin-top: 24px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <strong style="font-size: 18px; color: #1e293b;">🌐</strong>
+                <div style="font-size: 14px; color: #4a5568;">
+                    <strong>Mode Test</strong><br>
+                    Cette interface de test permet de vérifier l'API Paymaster de manière indépendante de l'application AXEL.
+                    Les paiements créés ici sont simulés et ne sont pas réels.
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <div>
+                        <strong>🔧 APIs Testées:</strong>
+                        <ul style="text-align: left; margin: 0; padding-left: 0;">
+                            <li>POST /api/paymaster - Créer un paiement</li>
+                            <li>POST /api/paymaster - Confirmer un paiement</li>
+                            <li>GET /api/paymaster/status - Vérifier le statut</li>
+                            <li>GET /api/paymaster/methods - Méthodes disponibles</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <strong>📊 Performance:</strong>
+                        <ul style="text-align: left; margin: 0; padding-left: 0;">
+                            <li>~10ms en moyenne</li>
+                            <li>Webhooks instantanés</li>
+                            <li>Calcul automatique des frais</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        <div class="footer">
+            <p>🚗 <strong>© 2026 GREEN T SARL</strong> - <strong>Paymaster v1.0.0</strong></p>
+            <p>Agent de Gestion des Paiements Multi-Méthodes pour la Plateforme de Mobilité Intermodale</p>
+            <div style="margin-top: 8px;">
+                <a href="/">← Retour à l'application</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

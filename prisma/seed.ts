@@ -1,4 +1,5 @@
 import { PrismaClient, UserRole, UserStatus, DriverStatus, VehicleType, RideStatus, RideType, PaymentMethod, AlertType, AlertSeverity } from '@prisma/client'
+import * as fs from 'fs'
 
 const prisma = new PrismaClient()
 
@@ -8,8 +9,12 @@ async function hashPassword(password: string): Promise<string> {
 }
 
 async function main() {
+  try {
+    fs.writeFileSync('seed_log.txt', 'Seed started\n')
+  } catch (e) { console.error('Failed to write log', e) }
+
   console.log('🌱 Seeding AXEL Database - GREEN T SARL')
-  console.log('=' .repeat(50))
+  console.log('='.repeat(50))
 
   // Clean existing data
   console.log('🧹 Cleaning existing data...')
@@ -268,6 +273,7 @@ async function main() {
 
   // ================== RIDES ==================
   console.log('🚖 Creating Rides...')
+  const createdRides: any[] = []
 
   const ridesData = [
     {
@@ -306,7 +312,7 @@ async function main() {
       basePrice: 20000,
       finalPrice: 20000,
       greenTCommission: 2400,
-      paymentMethod: PaymentMethod.STRIPE,
+      paymentMethod: PaymentMethod.VISA,
       paymentStatus: 'COMPLETED',
       weatherCondition: 'clear',
       weatherImpact: false,
@@ -346,6 +352,7 @@ async function main() {
         requestedAt: new Date(Date.now() - Math.random() * 86400000),
       },
     })
+    createdRides.push(ride)
 
     // Add ride history for completed rides
     if (r.status === RideStatus.COMPLETED && r.completedAt) {
@@ -583,7 +590,7 @@ async function main() {
       userId: clientUser.id,
       action: 'RIDE_REQUEST',
       resource: 'Ride',
-      resourceId: ridesData[0].id,
+      resourceId: createdRides[0].id,
       details: 'New ride requested',
       ipAddress: '192.168.1.101',
       userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 16)',
@@ -748,9 +755,9 @@ async function main() {
   console.log(`✅ ${driverPositions.length} location history points created\n`)
 
   // ================== SUMMARY ==================
-  console.log('=' .repeat(50))
+  console.log('='.repeat(50))
   console.log('✨ AXEL Database Seeding Complete!')
-  console.log('=' .repeat(50))
+  console.log('='.repeat(50))
   console.log('\n📊 Summary:')
   console.log(`   👤 Admin: 1`)
   console.log(`   👥 Clients: ${1 + clientsData.length}`)
@@ -773,7 +780,7 @@ async function main() {
   console.log(`   Client: client.test@axel.sn / Client1234`)
   console.log(`   Driver: driver.test@axel.sn / Drive1234`)
   console.log('\n✅ READY FOR OPERATION')
-  console.log('=' .repeat(50))
+  console.log('='.repeat(50))
 }
 
 main()

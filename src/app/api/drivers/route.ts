@@ -1,6 +1,8 @@
+import { logger } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { DriverStatus } from '@prisma/client'
+import { getCache, setCache } from '@/lib/cache'
 
 // GET /api/drivers - Get all drivers or filter
 export async function GET(request: NextRequest) {
@@ -11,7 +13,14 @@ export async function GET(request: NextRequest) {
     const lng = searchParams.get('lng')
     const radius = searchParams.get('radius') || '5000' // 5km default
 
-    const where: any = {}
+    // Cache key
+    const cacheKey = `drivers:${status || 'all'}:${lat || ''}:${lng || ''}`
+    const cached = await getCache(cacheKey)
+    if (cached) {
+      return NextResponse.json({ success: true, drivers: cached })
+    }
+
+    const where: Record<string, unknown> = {}
     if (status) where.status = status as DriverStatus
     if (lat && lng) {
       // Find drivers within radius (simplified)
@@ -38,9 +47,12 @@ export async function GET(request: NextRequest) {
       take: 50,
     })
 
+    // Cache for 1 minute (drivers location changes frequently)
+    await setCache(cacheKey, drivers, 60)
+
     return NextResponse.json({ success: true, drivers })
   } catch (error) {
-    console.error('Get drivers error:', error)
+    logger.error('Get drivers error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération des chauffeurs' },
       { status: 500 }
@@ -57,7 +69,7 @@ export async function PATCH(
     const body = await request.json()
     const { status, currentLat, currentLng } = body
 
-    const updateData: any = {}
+    const updateData: Record<string, unknown> = {}
 
     if (status) {
       updateData.status = status as DriverStatus
@@ -95,7 +107,7 @@ export async function PATCH(
       message: 'Chauffeur mis à jour',
     })
   } catch (error) {
-    console.error('Update driver error:', error)
+    logger.error('Update driver error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la mise à jour du chauffeur' },
       { status: 500 }

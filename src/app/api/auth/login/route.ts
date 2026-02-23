@@ -1,6 +1,8 @@
+import { logger } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { UserRole, UserStatus } from '@prisma/client'
+import { UserStatus } from '@prisma/client'
+import { compare } from 'bcryptjs'
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,9 +16,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Simple hash check for demo (use bcrypt in production)
-    const passwordHash = `HASH_${password}`
-
     const user = await db.user.findUnique({
       where: { email },
       include: {
@@ -25,7 +24,9 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    if (!user || user.passwordHash !== passwordHash) {
+    const passwordMatch = user ? await compare(password, user.passwordHash) : false
+
+    if (!user || !passwordMatch) {
       return NextResponse.json(
         { error: 'Identifiants invalides' },
         { status: 401 }
@@ -60,7 +61,7 @@ export async function POST(request: NextRequest) {
       message: 'Connexion réussie',
     })
   } catch (error) {
-    console.error('Login error:', error)
+    logger.error('Login error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la connexion' },
       { status: 500 }

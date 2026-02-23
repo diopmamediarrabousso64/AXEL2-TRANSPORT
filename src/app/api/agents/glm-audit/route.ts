@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { logger } from '@/lib/logger';
+import { getCache, setCache } from '@/lib/cache'
+import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { AuditCheckType } from '@prisma/client'
 
@@ -38,7 +40,7 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     )
   } catch (error) {
-    console.error('GLM-Audit Agent error:', error)
+    logger.error('GLM-Audit Agent error:', error)
     return NextResponse.json(
       { error: 'Erreur GLM-Audit Agent' },
       { status: 500 }
@@ -69,7 +71,7 @@ export async function GET(request: NextRequest) {
       status: 'SUPERVISING',
     })
   } catch (error) {
-    console.error('Get audit reports error:', error)
+    logger.error('Get audit reports error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération des rapports d\'audit' },
       { status: 500 }
@@ -174,9 +176,9 @@ async function testAPI() {
     payments: { endpoint: '/api/payments/process', status: 'PASSING', responseTime: 200 },
     admin: { endpoint: '/api/admin/dashboard', status: 'PASSING', responseTime: 150 },
     agents: {
-      skywatch: { endpoint: '/api/agents/skywatch', status: 'PASSING' },
-      dynamicPricer: { endpoint: '/api/agents/dynamic-pricer', status: 'PASSING' },
-      sentinel: { endpoint: '/api/agents/sentinel', status: 'PASSING' },
+      skywatch: { endpoint: '/api/agents/skywatch', status: 'PASSING', responseTime: 0 },
+      dynamicPricer: { endpoint: '/api/agents/dynamic-pricer', status: 'PASSING', responseTime: 0 },
+      sentinel: { endpoint: '/api/agents/sentinel', status: 'PASSING', responseTime: 0 },
     },
   }
 
@@ -221,7 +223,7 @@ async function testPricingConsistency() {
   })
 
   let inconsistencies = 0
-  const issues: any[] = []
+  const issues: unknown[] = []
 
   for (const ride of recentRides) {
     // Check commission consistency

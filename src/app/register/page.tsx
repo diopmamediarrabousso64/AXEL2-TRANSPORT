@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Car, User, Mail, Phone, Lock, MapPin, FileText, CreditCard, ArrowLeft } from 'lucide-react'
+import { Car, User, Mail, Phone, Lock, MapPin, FileText, CreditCard, ArrowLeft, Zap } from 'lucide-react'
 import { toast } from 'sonner'
 
 export default function RegisterPage() {
@@ -74,16 +74,12 @@ export default function RegisterPage() {
       const data = await response.json()
 
       if (data.success) {
-        // Store user data
-        localStorage.setItem('axel_user', JSON.stringify(data.user))
-        localStorage.setItem('axel_token', data.token)
-
         toast.success('Inscription réussie !', {
-          description: `Bienvenue ${data.user.name}`,
+          description: `${data.user.name}, vous pouvez maintenant vous connecter`,
         })
 
-        // Redirect to client home
-        router.push('/?role=client')
+        // Redirect to login page
+        router.push(`/login?email=${encodeURIComponent(data.user.email)}&registered=true`)
       } else {
         toast.error(data.error || 'Erreur lors de l\'inscription')
       }
@@ -140,16 +136,12 @@ export default function RegisterPage() {
       const data = await response.json()
 
       if (data.success) {
-        // Store user data
-        localStorage.setItem('axel_user', JSON.stringify(data.user))
-        localStorage.setItem('axel_token', data.token)
-
         toast.success('Inscription réussie !', {
-          description: `Bienvenue ${data.user.name}`,
+          description: `${data.user.name}, vous pouvez maintenant vous connecter`,
         })
 
-        // Redirect to driver home
-        router.push('/?role=driver')
+        // Redirect to login page
+        router.push(`/login?email=${encodeURIComponent(data.user.email)}&registered=true`)
       } else {
         toast.error(data.error || 'Erreur lors de l\'inscription')
       }
@@ -158,6 +150,30 @@ export default function RegisterPage() {
     }
 
     setLoading(false)
+  }
+
+  // Quick test fill functions
+  const fillClientTestData = () => {
+    const timestamp = Date.now()
+    setClientName('Marie Ndiaye')
+    setClientEmail(`client.test.${timestamp}@example.com`)
+    setClientPhone('+221 77 123 45 67')
+    setClientPassword('password123')
+    setClientConfirmPassword('password123')
+    toast.success('Formulaire client rempli avec données de test')
+  }
+
+  const fillDriverTestData = () => {
+    const timestamp = Date.now()
+    setDriverName('Aliou Sow')
+    setDriverEmail(`driver.test.${timestamp}@example.com`)
+    setDriverPhone('+221 77 987 65 43')
+    setDriverPassword('password123')
+    setDriverConfirmPassword('password123')
+    setVehicleType('VTC')
+    setVehiclePlate(`DK ${timestamp}`)
+    setVehicleModel('Toyota Corolla 2024')
+    toast.success('Formulaire chauffeur rempli avec données de test')
   }
 
   return (
@@ -203,6 +219,16 @@ export default function RegisterPage() {
             <CardHeader>
               <CardTitle>Créer un compte Client</CardTitle>
               <CardDescription>Remplissez le formulaire pour vous inscrire en tant que client</CardDescription>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={fillClientTestData}
+                className="w-full mt-2 border-emerald-200 hover:bg-emerald-50 hover:border-emerald-300"
+              >
+                <Zap className="h-4 w-4 mr-2" />
+                Remplir avec des données de test
+              </Button>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleClientRegister} className="space-y-4">
@@ -317,6 +343,16 @@ export default function RegisterPage() {
             <CardHeader>
               <CardTitle>Créer un compte Chauffeur</CardTitle>
               <CardDescription>Remplissez le formulaire pour rejoindre notre équipe de chauffeurs</CardDescription>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={fillDriverTestData}
+                className="w-full mt-2 border-emerald-200 hover:bg-emerald-50 hover:border-emerald-300"
+              >
+                <Zap className="h-4 w-4 mr-2" />
+                Remplir avec des données de test
+              </Button>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleDriverRegister} className="space-y-4">

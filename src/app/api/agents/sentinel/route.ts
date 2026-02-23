@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { logger } from '@/lib/logger';
+import { getCache, setCache } from '@/lib/cache'
+import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { AlertType, AlertSeverity } from '@prisma/client'
 
@@ -33,7 +35,7 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     )
   } catch (error) {
-    console.error('Sentinel Agent error:', error)
+    logger.error('Sentinel Agent error:', error)
     return NextResponse.json(
       { error: 'Erreur Sentinel Agent' },
       { status: 500 }
@@ -62,7 +64,7 @@ export async function GET(request: NextRequest) {
       status: 'ACTIVE',
     })
   } catch (error) {
-    console.error('Get alerts error:', error)
+    logger.error('Get alerts error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la récupération des alertes' },
       { status: 500 }
@@ -133,7 +135,7 @@ async function checkRideFraud(rideId: string) {
   })
 }
 
-async function checkPaymentFraud({ paymentId, amount, userId }: any) {
+async function checkPaymentFraud({ paymentId: _paymentId, amount, userId }: any) {
   // Check for repeated failed payments
   const recentFailedPayments = await db.ride.count({
     where: {
@@ -170,7 +172,7 @@ async function checkPaymentFraud({ paymentId, amount, userId }: any) {
   })
 }
 
-async function checkPromoAbuse({ userId, promoCode, rideCount }: any) {
+async function checkPromoAbuse({ userId, promoCode, rideCount: _rideCount }: any) {
   const promo = await db.promotion.findUnique({
     where: { code: promoCode },
   })
