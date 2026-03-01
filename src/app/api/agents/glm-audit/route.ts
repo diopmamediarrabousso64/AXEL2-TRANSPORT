@@ -1,6 +1,5 @@
 import { logger } from '@/lib/logger';
-import { getCache, setCache } from '@/lib/cache'
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { AuditCheckType } from '@prisma/client'
 

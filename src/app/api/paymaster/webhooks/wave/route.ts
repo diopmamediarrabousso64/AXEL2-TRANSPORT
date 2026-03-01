@@ -16,9 +16,9 @@ export async function POST(request: NextRequest) {
     const {
       payment_id,
       status,
-      amount,
-      reference,
-      client_reference,
+      amount: _amount,
+      reference: _reference,
+      client_reference: _client_reference,
     } = body;
 
     if (!payment_id) {

@@ -5,7 +5,7 @@ import { RideStatus, DriverStatus } from '@prisma/client'
 
 // GET /api/rides/[id] - Get ride details
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
