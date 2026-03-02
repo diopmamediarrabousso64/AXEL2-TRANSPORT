@@ -1,0 +1,15 @@
+import { cn } from './utils'
+
+describe('cn utility', () => {
+    it('combines classes correctly', () => {
+        expect(cn('class1', 'class2')).toBe('class1 class2')
+    })
+
+    it('handles conditional classes', () => {
+        expect(cn('class1', true && 'class2', false && 'class3')).toBe('class1 class2')
+    })
+
+    it('merges tailwind classes correctly', () => {
+        expect(cn('p-4', 'p-2')).toBe('p-2')
+    })
+})
