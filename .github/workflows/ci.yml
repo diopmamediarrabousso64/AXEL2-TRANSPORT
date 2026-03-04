@@ -2,9 +2,9 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [main, develop, develop@2, refacto@audit-3]
+    branches: [main, develop, develop@2, develop@v1, refacto@audit-3]
   pull_request:
-    branches: [main, develop, develop@2]
+    branches: [main, develop, develop@2, develop@v1]
 
 env:
   NODE_VERSION: '20'
