@@ -135,7 +135,7 @@ function analyzeClientData(client: any) {
   }, {})
 
   const peakHours = Object.entries(ridesByHour)
-    .sort((a, b) => b[1] - a[1])
+    .sort((a, b) => (b[1] as number) - (a[1] as number))
     .slice(0, 3)
     .map(([hour]) => parseInt(hour))
 
@@ -156,7 +156,7 @@ function analyzeClientData(client: any) {
     return acc
   }, {})
   const preferredPayment = Object.entries(paymentMethods)
-    .sort((a, b) => b[1] - a[1])[0]?.[0] || 'STRIPE'
+    .sort((a, b) => (b[1] as number) - (a[1] as number))[0]?.[0] || 'STRIPE'
 
   return {
     loyaltyTier,

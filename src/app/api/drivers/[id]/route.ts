@@ -5,11 +5,12 @@ import { db } from '@/lib/db'
 // GET /api/drivers/[id] - Get driver details
 export async function GET(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const driver = await db.driver.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: {
         user: true,
         rides: {
@@ -51,12 +52,13 @@ export async function GET(
 // DELETE /api/drivers/[id] - Delete/suspend driver
 export async function DELETE(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     // Update user status to suspended
     const driver = await db.driver.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: { user: true },
     })
 
@@ -78,7 +80,7 @@ export async function DELETE(
         userId: driver.userId,
         action: 'DRIVER_SUSPENDED',
         resource: 'Driver',
-        resourceId: params.id,
+        resourceId: id,
         details: `Driver suspended by admin`,
       },
     })
@@ -99,14 +101,15 @@ export async function DELETE(
 // POST /api/drivers/[id]/payout - Request payout
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const body = await request.json()
     const { amount, method } = body
 
     const driver = await db.driver.findUnique({
-      where: { id: params.id },
+      where: { id },
     })
 
     if (!driver) {
@@ -126,7 +129,7 @@ export async function POST(
     // Create payout record
     const payout = await db.payout.create({
       data: {
-        driverId: params.id,
+        driverId: id,
         amount,
         method: method || 'WAVE',
         status: 'PROCESSING',
@@ -136,7 +139,7 @@ export async function POST(
 
     // Update driver balance
     await db.driver.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         availableBalance: { decrement: amount },
       },
@@ -151,6 +154,62 @@ export async function POST(
     logger.error('Create payout error:', error)
     return NextResponse.json(
       { error: 'Erreur lors de la création du virement' },
+      { status: 500 }
+    )
+  }
+}
+
+// PATCH /api/drivers/[id] - Update driver status
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params
+    const body = await request.json()
+    const { status, currentLat, currentLng } = body
+
+    const updateData: Record<string, unknown> = {}
+
+    if (status) {
+      updateData.status = status
+    }
+
+    if (currentLat && currentLng) {
+      updateData.currentLat = currentLat
+      updateData.currentLng = currentLng
+      updateData.lastLocationUpdate = new Date()
+    }
+
+    const driver = await db.driver.update({
+      where: { id },
+      data: updateData,
+      include: {
+        user: true,
+      },
+    })
+
+    // Create location history entry
+    if (currentLat && currentLng) {
+      await db.locationHistory.create({
+        data: {
+          driverId: id,
+          latitude: currentLat,
+          longitude: currentLng,
+          timestamp: new Date(),
+        },
+      })
+    }
+
+    return NextResponse.json({
+      success: true,
+      driver,
+      message: 'Chauffeur mis à jour',
+    })
+  } catch (error) {
+    logger.error('Update driver error:', error)
+    return NextResponse.json(
+      { error: 'Erreur lors de la mise à jour du chauffeur' },
       { status: 500 }
     )
   }

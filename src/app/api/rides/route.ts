@@ -320,7 +320,7 @@ export async function POST(request: NextRequest) {
         },
       },
       message: 'Course créée avec succès',
-    }, 201)
+    })
   } catch (error) {
     return handleApiError(error)
   }

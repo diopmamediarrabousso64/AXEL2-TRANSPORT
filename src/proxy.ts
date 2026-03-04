@@ -8,7 +8,7 @@ const RATE_LIMIT = 100 // requests per window
 const WINDOW = 60 * 1000 // 1 minute
 
 function getRateLimitKey(req: NextRequest): string {
-  return req.ip || req.headers.get('x-forwarded-for') || 'anonymous'
+  return req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'anonymous'
 }
 
 function checkRateLimit(key: string): boolean {
