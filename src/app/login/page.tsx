@@ -382,7 +382,7 @@ function LoginForm() {
             onClick={() => router.push('/register')}
             className="text-emerald-600 hover:text-emerald-700"
           >
-            Pas encore de compte ? S'inscrire
+            Pas encore de compte ? S&apos;inscrire
           </Button>
         </div>
       </div>

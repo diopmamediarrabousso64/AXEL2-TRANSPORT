@@ -47,7 +47,7 @@ function DashboardContent() {
       driver.fetchPendingRides()
       driver.refreshDriverEarnings()
     }
-  }, [activeTab, user?.driverId])
+  }, [activeTab, user?.driverId, driver])
 
   if (loading) {
     return (

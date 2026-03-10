@@ -317,7 +317,7 @@ export default function RegisterPage() {
 
                 <div className="text-center text-sm text-slate-600 dark:text-slate-400">
                   En vous inscrivant, vous acceptez nos{' '}
-                  <span className="text-emerald-600 font-medium">Conditions d'utilisation</span>
+                  <span className="text-emerald-600 font-medium">Conditions d&apos;utilisation</span>
                   {' '}et{' '}
                   <span className="text-emerald-600 font-medium">Politique de confidentialité</span>
                 </div>
@@ -453,7 +453,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="vehiclePlate">Plaque d'immatriculation</Label>
+                  <Label htmlFor="vehiclePlate">Plaque d&apos;immatriculation</Label>
                   <div className="relative">
                     <MapPin className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                     <Input
@@ -488,7 +488,7 @@ export default function RegisterPage() {
 
                 <div className="text-center text-sm text-slate-600 dark:text-slate-400">
                   En vous inscrivant, vous acceptez nos{' '}
-                  <span className="text-emerald-600 font-medium">Conditions d'utilisation</span>
+                  <span className="text-emerald-600 font-medium">Conditions d&apos;utilisation</span>
                   {' '}et{' '}
                   <span className="text-emerald-600 font-medium">Politique de confidentialité</span>
                 </div>

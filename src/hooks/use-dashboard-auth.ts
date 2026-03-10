@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { signOut, useSession } from 'next-auth/react'
 import { toast } from 'sonner'
@@ -11,23 +11,7 @@ export function useDashboardAuth() {
     const [user, setUser] = useState<User | null>(null)
     const [loading, setLoading] = useState(true)
 
-    useEffect(() => {
-        if (sessionStatus === 'loading') return
-
-        if (sessionStatus === 'unauthenticated' && !localStorage.getItem('axel_user')) {
-            router.push('/login')
-            return
-        }
-
-        if (sessionStatus === 'authenticated' && session?.user) {
-            setUser(session.user as any)
-            setLoading(false)
-        } else {
-            checkAuth()
-        }
-    }, [sessionStatus, session])
-
-    const checkAuth = async () => {
+    const checkAuth = React.useCallback(async () => {
         const userData = localStorage.getItem('axel_user')
         if (!userData) {
             router.push('/login')
@@ -80,7 +64,23 @@ export function useDashboardAuth() {
         await updateIfNeeded()
         setUser(userObj)
         setLoading(false)
-    }
+    }, [router])
+
+    useEffect(() => {
+        if (sessionStatus === 'loading') return
+
+        if (sessionStatus === 'unauthenticated' && !localStorage.getItem('axel_user')) {
+            router.push('/login')
+            return
+        }
+
+        if (sessionStatus === 'authenticated' && session?.user) {
+            setUser(session.user as any)
+            setLoading(false)
+        } else {
+            checkAuth()
+        }
+    }, [sessionStatus, session, router, checkAuth])
 
     const handleLogout = async () => {
         localStorage.removeItem('axel_user')

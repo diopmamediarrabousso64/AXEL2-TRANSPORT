@@ -97,7 +97,7 @@ export function AdminView({
 
                     {auditLogs && (
                         <Card>
-                            <CardHeader><CardTitle>Logs d'Audit Récents</CardTitle></CardHeader>
+                            <CardHeader><CardTitle>Logs d&apos;Audit Récents</CardTitle></CardHeader>
                             <CardContent>
                                 <ScrollArea className="h-64">
                                     <div className="space-y-2">

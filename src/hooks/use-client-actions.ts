@@ -45,7 +45,7 @@ export function useClientActions(user: User | null) {
         const interval = setInterval(fetchActiveRide, 5000) // Polling toutes les 5 secondes
 
         return () => clearInterval(interval)
-    }, [user?.clientId, currentRide?.status])
+    }, [user?.clientId, currentRide?.status, currentRide])
 
     const handleBookRide = async () => {
         if (!dropoffAddress) {
