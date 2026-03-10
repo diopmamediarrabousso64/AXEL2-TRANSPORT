@@ -10,7 +10,7 @@ jest.mock('next-auth', () => ({
 
 // We use the global db mock from jest.setup.js
 // but we need to import it here to get access to the mock functions
-import { db } from '@/lib/db'
+
 
 const mockGetServerSession = jest.mocked(getServerSession)
 const mockRideFindMany = jest.mocked(db.ride.findMany)
