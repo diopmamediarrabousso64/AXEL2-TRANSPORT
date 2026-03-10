@@ -26,7 +26,7 @@ jobs:
         run: bun install
       
       - name: Run ESLint
-        run: bun run lint || echo "ESLint warnings found"
+        run: bun run check-lint || echo "ESLint warnings found"
       
       - name: TypeScript type check
         run: bunx tsc --noEmit
