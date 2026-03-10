@@ -2,7 +2,7 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [main, develop, refacto@audit-3]
+    branches: [main, develop, develop@1, refacto@audit-3]
   pull_request:
     branches: [main, develop]
 
@@ -147,7 +147,7 @@ jobs:
     name: Build Docker Image
     runs-on: ubuntu-latest
     needs: [build]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/refacto@audit-3')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop@1' || github.ref == 'refs/heads/refacto@audit-3')
     steps:
       - uses: actions/checkout@v4
       
