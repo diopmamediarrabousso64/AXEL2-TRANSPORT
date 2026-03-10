@@ -42,6 +42,7 @@
   ],
   "exclude": [
     "node_modules",
+    ".next/dev",
     "mobile-apps",
     "examples",
     "skills",
