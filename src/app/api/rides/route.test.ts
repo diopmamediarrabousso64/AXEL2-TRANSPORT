@@ -25,6 +25,11 @@ jest.mock('@/lib/db', () => ({
     },
 }))
 
+const mockGetServerSession = jest.mocked(getServerSession)
+const mockRideFindMany = jest.mocked(db.ride.findMany)
+const mockRideCreate = jest.mocked(db.ride.create)
+const mockWeatherDataFindFirst = jest.mocked(db.weatherData.findFirst)
+
 describe('Rides API', () => {
     beforeEach(() => {
         jest.clearAllMocks()
@@ -36,7 +41,7 @@ describe('Rides API', () => {
 
     describe('GET /api/rides', () => {
         it('returns 401 if not authenticated', async () => {
-            ; (getServerSession as jest.Mock).mockResolvedValue(null)
+            mockGetServerSession.mockResolvedValue(null)
             const req = new Request('http://localhost:3000/api/rides')
             const response = await GET(req as any)
             expect(response.status).toBe(401)
@@ -46,8 +51,8 @@ describe('Rides API', () => {
             const mockSession = {
                 user: { id: 'u1', role: 'CLIENT', clientId: 'c1' }
             }
-                ; (getServerSession as jest.Mock).mockResolvedValue(mockSession)
-                ; (db.ride.findMany as jest.Mock).mockResolvedValue([{ id: 'r1' }])
+            mockGetServerSession.mockResolvedValue(mockSession as any)
+            mockRideFindMany.mockResolvedValue([{ id: 'r1' }] as any)
 
             const req = new Request('http://localhost:3000/api/rides')
             const response = await GET(req as any)
@@ -64,7 +69,7 @@ describe('Rides API', () => {
     describe('POST /api/rides', () => {
         it('returns 400 for invalid request body', async () => {
             const mockSession = { user: { id: 'u1', role: 'CLIENT', clientId: 'c1' } }
-                ; (getServerSession as jest.Mock).mockResolvedValue(mockSession)
+            mockGetServerSession.mockResolvedValue(mockSession as any)
 
             const req = new Request('http://localhost:3000/api/rides', {
                 method: 'POST',
@@ -80,9 +85,9 @@ describe('Rides API', () => {
 
         it('creates a ride for valid request', async () => {
             const mockSession = { user: { id: 'u1', role: 'CLIENT', clientId: 'c1' } }
-                ; (getServerSession as jest.Mock).mockResolvedValue(mockSession)
-                ; (db.weatherData.findFirst as jest.Mock).mockResolvedValue({ priceImpact: false, condition: 'clear' })
-                ; (db.ride.create as jest.Mock).mockResolvedValue({ id: 'new-ride-id' })
+            mockGetServerSession.mockResolvedValue(mockSession as any)
+            mockWeatherDataFindFirst.mockResolvedValue({ priceImpact: false, condition: 'clear' } as any)
+            mockRideCreate.mockResolvedValue({ id: 'new-ride-id' } as any)
 
             const req = new Request('http://localhost:3000/api/rides', {
                 method: 'POST',
