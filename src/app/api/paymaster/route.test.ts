@@ -1,3 +1,4 @@
+/** @jest-environment node */
 import { POST } from './route'
 import { NextRequest } from 'next/server'
 
@@ -13,9 +14,9 @@ describe('POST /api/paymaster', () => {
         method: 'WAVE'
       })
     })
-    
+
     const response = await POST(request)
-    
+
     expect([200, 400]).toContain(response.status)
   })
 
@@ -27,7 +28,7 @@ describe('POST /api/paymaster', () => {
         paymentId: 'test-payment-id'
       })
     })
-    
+
     const response = await POST(request)
     expect([200, 404]).toContain(response.status)
   })

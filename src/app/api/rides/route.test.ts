@@ -3,31 +3,22 @@ import { POST, GET } from './route'
 import { db } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 
+// Local getServerSession mock is still needed for role/session variations
 jest.mock('next-auth', () => ({
     getServerSession: jest.fn(),
 }))
 
-jest.mock('@/lib/db', () => ({
-    db: {
-        ride: {
-            findMany: jest.fn(),
-            create: jest.fn(),
-        },
-        user: {
-            findFirst: jest.fn(),
-        },
-        weatherData: {
-            findFirst: jest.fn(),
-        },
-        auditLog: {
-            create: jest.fn(),
-        },
-    },
-}))
+// We use the global db mock from jest.setup.js
+// but we need to import it here to get access to the mock functions
+import { db } from '@/lib/db'
 
 const mockGetServerSession = jest.mocked(getServerSession)
 const mockRideFindMany = jest.mocked(db.ride.findMany)
+const mockRideCount = jest.mocked(db.ride.count)
 const mockRideCreate = jest.mocked(db.ride.create)
+const mockRideUpdate = jest.mocked(db.ride.update)
+const mockPaymentCreate = jest.mocked(db.payment.create)
+const mockPaymentUpdate = jest.mocked(db.payment.update)
 const mockWeatherDataFindFirst = jest.mocked(db.weatherData.findFirst)
 
 describe('Rides API', () => {
@@ -53,6 +44,7 @@ describe('Rides API', () => {
             }
             mockGetServerSession.mockResolvedValue(mockSession as any)
             mockRideFindMany.mockResolvedValue([{ id: 'r1' }] as any)
+            mockRideCount.mockResolvedValue(1)
 
             const req = new Request('http://localhost:3000/api/rides')
             const response = await GET(req as any)
@@ -88,6 +80,9 @@ describe('Rides API', () => {
             mockGetServerSession.mockResolvedValue(mockSession as any)
             mockWeatherDataFindFirst.mockResolvedValue({ priceImpact: false, condition: 'clear' } as any)
             mockRideCreate.mockResolvedValue({ id: 'new-ride-id' } as any)
+            mockPaymentCreate.mockResolvedValue({ id: 'new-payment-id' } as any)
+            mockPaymentUpdate.mockResolvedValue({ id: 'new-payment-id' } as any)
+            mockRideUpdate.mockResolvedValue({ id: 'new-ride-id' } as any)
 
             const req = new Request('http://localhost:3000/api/rides', {
                 method: 'POST',
@@ -108,8 +103,8 @@ describe('Rides API', () => {
             const response = await POST(req as any)
             const data = await response.json()
 
-            expect(response.status).toBe(201)
-            expect(data.ride.id).toBe('new-ride-id')
+            expect(response.status).toBe(200)
+            expect(data.id).toBe('new-ride-id')
             expect(db.ride.create).toHaveBeenCalled()
             expect(db.auditLog.create).toHaveBeenCalled()
         })

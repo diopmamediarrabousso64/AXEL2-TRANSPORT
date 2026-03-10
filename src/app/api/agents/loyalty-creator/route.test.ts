@@ -1,3 +1,4 @@
+/** @jest-environment node */
 import { POST } from './route'
 import { NextRequest } from 'next/server'
 
@@ -10,7 +11,7 @@ describe('POST /api/agents/loyalty-creator', () => {
         clientId: 'test-client-id'
       })
     })
-    
+
     const response = await POST(request)
     expect([200, 404]).toContain(response.status)
   })
@@ -25,7 +26,7 @@ describe('POST /api/agents/loyalty-creator', () => {
         reason: 'Test'
       })
     })
-    
+
     const response = await POST(request)
     expect([200, 404]).toContain(response.status)
   })

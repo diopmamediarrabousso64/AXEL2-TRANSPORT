@@ -33,15 +33,15 @@ describe('Payments API', () => {
     })
 
     it('returns 401 if not authenticated', async () => {
-        ; (getServerSession as jest.Mock).mockResolvedValue(null)
+        ; (getServerSession as any).mockResolvedValue(null)
         const req = new Request('http://localhost:3000/api/payments/process', { method: 'POST' })
         const response = await POST(req as any)
         expect(response.status).toBe(401)
     })
 
     it('processes payment for valid ride', async () => {
-        ; (getServerSession as jest.Mock).mockResolvedValue(mockSession)
-            ; (db.ride.findUnique as jest.Mock).mockResolvedValue({
+        ; (getServerSession as any).mockResolvedValue(mockSession)
+            ; (db.ride.findUnique as any).mockResolvedValue({
                 id: 'r1',
                 clientId: 'c1',
                 finalPrice: 5000,
@@ -49,7 +49,7 @@ describe('Payments API', () => {
                 greenTCommission: 600,
                 driverId: 'd1'
             })
-            ; (db.ride.update as jest.Mock).mockResolvedValue({ id: 'r1', paymentStatus: 'COMPLETED' })
+            ; (db.ride.update as any).mockResolvedValue({ id: 'r1', paymentStatus: 'COMPLETED' })
 
         const req = new Request('http://localhost:3000/api/payments/process', {
             method: 'POST',
@@ -74,8 +74,8 @@ describe('Payments API', () => {
     })
 
     it('returns 403 if client tries to pay for someone else ride', async () => {
-        ; (getServerSession as jest.Mock).mockResolvedValue(mockSession)
-            ; (db.ride.findUnique as jest.Mock).mockResolvedValue({
+        ; (getServerSession as any).mockResolvedValue(mockSession)
+            ; (db.ride.findUnique as any).mockResolvedValue({
                 id: 'r1',
                 clientId: 'other-client-id',
                 paymentStatus: 'PENDING'
