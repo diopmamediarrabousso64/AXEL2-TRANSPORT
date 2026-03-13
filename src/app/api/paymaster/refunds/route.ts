@@ -34,9 +34,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (originalPayment.status !== 'COMPLETED') {
+    if (originalPayment.status === 'REFUNDED') {
       return NextResponse.json(
-        { success: false, error: 'Seul les paiements complétés peuvent être remboursés' },
+        { success: false, error: 'Ce paiement a déjà été remboursé' },
         { status: 400 }
       );
     }
@@ -44,13 +44,6 @@ export async function POST(request: NextRequest) {
     if (originalPayment.status !== 'COMPLETED') {
       return NextResponse.json(
         { success: false, error: 'Seuls les paiements complétés peuvent être remboursés' },
-        { status: 400 }
-      );
-    }
-
-    if (originalPayment.status === 'REFUNDED') {
-      return NextResponse.json(
-        { success: false, error: 'Ce paiement a déjà été remboursé' },
         { status: 400 }
       );
     }

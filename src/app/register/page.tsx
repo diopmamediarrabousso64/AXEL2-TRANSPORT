@@ -6,8 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Car, User, Mail, Phone, Lock, MapPin, FileText, CreditCard, ArrowLeft, Zap } from 'lucide-react'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Car, User, Mail, Phone, Lock, MapPin, FileText, ArrowLeft, Zap } from 'lucide-react'
 import { toast } from 'sonner'
 
 export default function RegisterPage() {

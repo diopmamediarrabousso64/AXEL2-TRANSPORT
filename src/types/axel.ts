@@ -1,4 +1,4 @@
-import { UserRole, UserStatus, RideStatus, RideType, DriverStatus, VehicleType, PaymentMethod } from "@prisma/client"
+import { UserRole, UserStatus, RideStatus, RideType, PaymentMethod } from "@prisma/client"
 
 export interface User {
     id: string

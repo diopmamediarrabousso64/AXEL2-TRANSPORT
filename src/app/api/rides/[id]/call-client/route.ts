@@ -48,7 +48,7 @@ export async function POST(
     })
 
     // For now, we'll simulate by logging the call attempt
-    if (driver) {
+    if (driver && ride.driver) {
       await db.auditLog.create({
         data: {
           userId: driver.userId,

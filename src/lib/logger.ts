@@ -9,7 +9,8 @@ const isBrowser = typeof window !== 'undefined';
 let logger: any;
 
 if (!isBrowser) {
-    // Dynamic require to prevent bundler from including winston in browser chunks
+    // Dynamic import to prevent bundler from including winston in browser chunks
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const winston = require('winston');
     const { combine, timestamp, json, colorize, printf } = winston.format;
 

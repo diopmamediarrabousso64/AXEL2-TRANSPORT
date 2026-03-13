@@ -48,7 +48,7 @@ export async function POST(
     })
 
     // For now, we'll simulate by logging the call attempt
-    if (client) {
+    if (client && ride.driver) {
       await db.auditLog.create({
         data: {
           userId: client.userId,
@@ -66,8 +66,8 @@ export async function POST(
       success: true,
       message: 'Appel en cours',
       driver: {
-        name: ride.driver.user.name,
-        phone: ride.driver.user.phone,
+        name: ride.driver?.user.name,
+        phone: ride.driver?.user.phone,
       },
     })
   } catch (error) {

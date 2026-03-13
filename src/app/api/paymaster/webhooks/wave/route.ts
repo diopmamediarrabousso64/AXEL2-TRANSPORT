@@ -16,9 +16,9 @@ export async function POST(request: NextRequest) {
     const {
       payment_id,
       status,
-      amount,
-      reference,
-      client_reference,
+      amount: _amount,
+      reference: _reference,
+      client_reference: _client_reference,
     } = body;
 
     if (!payment_id) {
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Trouver le paiement dans la base de données
-    const payment = await db.payment.findUnique({
+    const payment = await db.payment.findFirst({
       where: { externalReference: payment_id },
       include: {
         client: true,

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
-import { MapPin, Navigation, Car, Users, Activity, RefreshCw, Locate } from 'lucide-react'
+import { MapPin, Car, Activity, RefreshCw, Locate } from 'lucide-react'
 
 interface DriverPosition {
   id: string
@@ -20,7 +20,7 @@ interface GeoMapProps {
 }
 
 export default function GeoMap({
-  currentUserRole = 'CLIENT',
+  currentUserRole: _currentUserRole = 'CLIENT',
   showTraffic = true,
   onDriverClick,
 }: GeoMapProps) {
@@ -76,7 +76,6 @@ export default function GeoMap({
 
   const getDriverColor = (driver: DriverPosition) => {
     const isVTC = driver.vehicleType === 'VTC_AXEL'
-    const isOnline = driver.status !== 'OFFLINE'
     return isVTC ? 'bg-emerald-500' : 'bg-yellow-500'
   }
 

@@ -58,7 +58,7 @@ export function handleApiError(error: unknown) {
   // ✅ Gestion des erreurs Zod
   if (error instanceof ZodError) {
     return NextResponse.json(
-      { error: 'Validation failed', details: error.errors },
+      { error: 'Validation failed', details: error.issues },
       { status: 400 }
     )
   }

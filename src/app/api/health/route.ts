@@ -22,8 +22,12 @@ export async function GET(_request: NextRequest) {
 
   // Check Redis
   try {
-    await redis.ping()
-    checks.redis = 'connected'
+    if (redis) {
+      await redis.ping()
+      checks.redis = 'connected'
+    } else {
+      checks.redis = 'not configured'
+    }
   } catch (error) {
     checks.redis = 'disconnected'
     // Redis is optional, don't mark as unhealthy

@@ -1,13 +1,20 @@
 import { logger } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
-// import swaggerJsdoc from 'swagger-jsdoc';
-// import swaggerUi from 'swagger-ui-express';
-// import { createElement } from 'react';
-// import { renderToString } from 'react-dom/server';
 
-// Import the swagger configuration
-// const swaggerOptions = require('../../../../swagger.config.js');
-// const swaggerSpec = swaggerJsdoc(swaggerOptions);
+// Minimal swagger spec
+const swaggerSpec = {
+  openapi: '3.0.0',
+  info: {
+    title: 'AXEL2 Mobility Platform API',
+    version: '1.0.0',
+    description: 'GREEN T SARL - Complete API Documentation'
+  },
+  servers: [
+    { url: 'http://localhost:3000', description: 'Development' },
+    { url: 'https://api.axel.greent.sn', description: 'Production' }
+  ],
+  paths: {}
+};
 
 // Generate HTML for Swagger UI
 function generateSwaggerHTML() {

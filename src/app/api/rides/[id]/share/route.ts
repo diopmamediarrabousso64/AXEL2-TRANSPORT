@@ -64,7 +64,7 @@ export async function POST(
         status: ride.status,
         driverName: ride.driver?.user.name,
         driverPhone: ride.driver?.user.phone,
-        vehiclePlate: ride.driver?.vehiclePlate,
+        vehiclePlate: ride.driver?.licensePlate,
       },
     })
   } catch (error) {

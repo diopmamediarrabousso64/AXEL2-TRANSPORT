@@ -56,6 +56,6 @@ export const updateCommissionSchema = z.object({
 // Webhook validations
 export const webhookPayloadSchema = z.object({
   event: z.string(),
-  data: z.record(z.any()),
+  data: z.record(z.string(), z.any()),
   signature: z.string().optional(),
 })
