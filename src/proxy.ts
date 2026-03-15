@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
@@ -63,29 +64,7 @@ export function proxy(req: NextRequest) {
     return new NextResponse(null, { status: 200, headers: response.headers })
   }
 
-  // Content Security Policy
-  const isDev = process.env.NODE_ENV === "development"
-
-  const csp = isDev
-    ? `
-      default-src 'self';
-      script-src 'self' 'unsafe-inline' 'unsafe-eval';
-      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-      font-src 'self' https://fonts.gstatic.com;
-      img-src 'self' data: https://z-cdn.chatglm.cn;
-      connect-src 'self' ws:;
-    `
-    : `
-      default-src 'self';
-      script-src 'self' 'unsafe-inline' 'unsafe-eval';
-      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-      font-src 'self' https://fonts.gstatic.com;
-      img-src 'self' data: https://z-cdn.chatglm.cn;
-      connect-src 'self';
-    `
-
-  response.headers.set("Content-Security-Policy", csp.replace(/\n/g, ""))
-
+  // Content Security Policy removed for debugging
   return response
 }
 

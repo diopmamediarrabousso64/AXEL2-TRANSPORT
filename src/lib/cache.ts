@@ -5,7 +5,7 @@ const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379'
 
 // Create Redis client with lazy connection
 const createRedisClient = () => {
-    if (!process.env.REDIS_URL && process.env.NODE_ENV === 'development') {
+    if (!process.env.REDIS_URL) {
         logger.warn('REDIS_URL not found, using mock cache')
         return null
     }
