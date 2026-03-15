@@ -72,13 +72,15 @@ export function proxy(req: NextRequest) {
       script-src 'self' 'unsafe-inline' 'unsafe-eval';
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
       font-src 'self' https://fonts.gstatic.com;
+      img-src 'self' data: https://z-cdn.chatglm.cn;
       connect-src 'self' ws:;
     `
     : `
       default-src 'self';
-      script-src 'self';
-      style-src 'self';
-      font-src 'self';
+      script-src 'self' 'unsafe-inline' 'unsafe-eval';
+      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+      font-src 'self' https://fonts.gstatic.com;
+      img-src 'self' data: https://z-cdn.chatglm.cn;
       connect-src 'self';
     `
 
