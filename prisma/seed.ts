@@ -18,8 +18,11 @@ async function main() {
 
   // Clean existing data
   console.log('🧹 Cleaning existing data...')
+  // Clean existing data
+  console.log('🧹 Cleaning existing data...')
   await prisma.locationHistory.deleteMany()
   await prisma.locationUpdate.deleteMany()
+  await prisma.payment.deleteMany()
   await prisma.payout.deleteMany()
   await prisma.earningsRecord.deleteMany()
   await prisma.auditLog.deleteMany()
